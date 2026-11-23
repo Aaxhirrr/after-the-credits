@@ -385,6 +385,13 @@ for budget, methods in frozen['selected'].items():
         selected_rows.append({'ratings': int(budget), 'method': method, **choice})
 display(pd.DataFrame(selected_rows).rename(columns={'weight': 'CF weight'}))
 
+if all(choice['model'] == 'factors_40_regularization_10'
+       for methods in frozen['selected'].values() for choice in methods.values()):
+    display(Markdown('Every selected factor model uses **40 factors and regularization 10**, '
+                     'the upper edges of the searched grid. These are the best settings among '
+                     'those tested, not a demonstrated global optimum. We keep the original '
+                     'grid fixed after seeing the test results; a wider search belongs to a new study.'))
+
 cohort_rows = {}
 for group in ['validation', 'test']:
     cohort_rows[group] = json.loads((run_dir / f'{group}_cohort.json').read_text())
@@ -450,7 +457,15 @@ for label, key in hypotheses:
     values = comparisons[key]
     comparison_rows.append({'comparison': label, **values})
     low, high = values['ci95_low'], values['ci95_high']
-    if low > 0:
+    identical_hybrid = (key == 'hybrid_minus_factorization_at_5'
+                        and frozen['selected']['5']['hybrid']['weight'] == 1
+                        and frozen['selected']['5']['hybrid']['model']
+                        == frozen['selected']['5']['factorization']['model'])
+    if identical_hybrid:
+        reading = ('The selected hybrid is the same collaborative ranking, so H1 is not supported. '
+                   'The zero interval follows from identical scores for every user, '
+                   'not from a statistical claim that all hybrid methods are equivalent.')
+    elif low > 0:
         reading = 'The interval is above zero, supporting a positive difference within this experiment.'
     elif high < 0:
         reading = 'The interval is below zero, so the result goes against the predicted direction.'
@@ -485,7 +500,8 @@ weight_at_five = frozen['selected']['5']['hybrid']['weight']
 if weight_at_five == 1:
     display(Markdown('Validation chose a collaborative weight of **1** at five ratings. '
                      'The selected hybrid therefore contains no genre contribution at this budget. '
-                     'Its matched-model difference is zero by construction.'))
+                     'Its matched-model difference and interval are zero by construction. '
+                     'That is a deterministic identity, not an inferred genre benefit.'))
 elif effect['ci95_low'] > 0:
     display(Markdown('At five ratings, the matched-model interval is above zero. '
                      'This supports a benefit from the selected genre blend for this fixed model and cohort.'))
@@ -524,7 +540,10 @@ ax.set(xlabel='Complete alternating iterations', ylabel='Objective / starting ob
        title='Training objective decreases across the grid')
 ax.legend(frameon=False, fontsize=8, ncol=3)
 fig.tight_layout()
-display(fig)
+from io import BytesIO
+plot_image = BytesIO()
+fig.savefig(plot_image, format='png', dpi=150)
+display(Image(data=plot_image.getvalue()))
 plt.close(fig)
 display(pd.DataFrame(diagnostics))
 """)

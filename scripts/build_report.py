@@ -8,8 +8,6 @@ from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Table, TableStyle, Image
 from pypdf import PdfReader, PdfWriter
 
@@ -140,20 +138,29 @@ def main():
         for equation in page.get('equations', []):
             story.append(para(equation, 'eq'))
         if 'table' in page:
-            story.extend([Spacer(1, 4), named_table(page['table']), Spacer(1, 8)])
+            captions = {
+                'dataset': 'Table 1. Executed dataset and catalog checks.',
+                'cohort': 'Table 2. Assigned users and eligibility exclusions.',
+                'selected': 'Table 3. Settings chosen using validation NDCG@10.',
+                'main': 'Table 4. Final test metrics over the same 793 users.',
+                'comparisons': 'Table 5. Paired NDCG differences and unadjusted bootstrap intervals.',
+                'matched': 'Table 6. Selected hybrid versus its fixed collaborative model.',
+            }
+            story.extend([Spacer(1, 4), named_table(page['table']), Spacer(1, 5),
+                          para(captions[page['table']], 'caption')])
         for figure in page.get('figures', []):
             image = Image(str(ROOT / figure['path']))
             width = figure.get('width', 492)
             image.drawHeight = image.imageHeight * width / image.imageWidth
             image.drawWidth = width
             story.extend([image, para(figure['caption'], 'caption')])
-        for text in page.get('after', []):
-            story.append(para(text))
         for reference in page.get('references', []):
             label = escape(reference['text'])
             links = ' | '.join(f'<link href="{escape(url)}" color="#164f79">{escape(name)}</link>'
                                for name, url in reference['links'].items())
             story.append(Paragraph(label + '<br/>' + links, styles['ref']))
+        for text in page.get('after', []):
+            story.append(para(text))
     body = WORK / 'body.pdf'
     document = SimpleDocTemplate(str(body), pagesize=(612, 792), rightMargin=60, leftMargin=60,
                                  topMargin=54, bottomMargin=48, title='After the credits',
