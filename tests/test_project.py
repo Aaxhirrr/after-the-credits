@@ -1,12 +1,15 @@
 import unittest
+from unittest.mock import patch
 import tempfile
+import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
 from src.data import split_users, training_data, profiles_for
 from src.models import fit_factors, FactorModel, genre_scores, percentiles, top_movies
-from src.evaluation import metrics, paired_interval
+from src.evaluation import metrics, paired_interval, evaluate
+import run_experiment
 
 
 class ProjectChecks(unittest.TestCase):
@@ -78,6 +81,86 @@ class ProjectChecks(unittest.TestCase):
         result=paired_interval(a,b)
         for field in ['mean_difference','ci95_low','ci95_high']:
             self.assertAlmostEqual(result[field],.1)
+
+    def test_hybrid_endpoints_match_their_components(self):
+        profiles, _ = profiles_for(self.ratings, np.arange(8, 15), self.train)
+        model = fit_factors(self.train, factors=3, strength=1., epochs=3)
+        for budget in (5, 10, 20):
+            base, base_rows = evaluate(self.train, profiles, budget)
+            scores, rows = evaluate(self.train, profiles, budget, model, (0., 1.))
+            self.assertEqual(scores['factorization'], scores['hybrid_1'])
+            self.assertEqual(base['genre'], scores['hybrid_0'])
+            pd.testing.assert_frame_equal(rows['factorization'], rows['hybrid_1'])
+            pd.testing.assert_frame_equal(base_rows['genre'], rows['hybrid_0'])
+
+    def test_candidate_exclusion_applies_to_every_method(self):
+        profiles, _ = profiles_for(self.ratings, np.arange(8, 15), self.train)
+        model = fit_factors(self.train, factors=3, strength=1., epochs=3)
+        for profile in profiles:
+            for budget in (5, 10, 20):
+                items, ratings = profile.pool[:budget], profile.ratings[:budget]
+                cf = model.scores(items, ratings)
+                genre = genre_scores(self.train, items, ratings)
+                blended = .5 * percentiles(cf, profile.candidates) + .5 * percentiles(genre, profile.candidates)
+                for scores in (self.train.popularity, genre, cf, blended):
+                    selected = top_movies(scores, profile.candidates, self.train.movie_ids)
+                    self.assertEqual(len(selected), 10)
+                    self.assertFalse(np.isin(selected, profile.pool).any())
+
+    def test_rejected_test_run_keeps_validation_provenance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            run_experiment.write_json(folder / 'frozen_choices.json', {'signature': {'old': True}})
+            for name in ['split_users.json', 'data_manifest.json']:
+                (folder / name).write_text('original validation record', encoding='utf-8')
+            with patch('sys.argv', ['run_experiment.py', '--stage', 'test', '--out', temp]), \
+                 patch.object(run_experiment, 'load_data', return_value=(self.ratings, self.movies, 'new')):
+                with self.assertRaisesRegex(RuntimeError, 'changed after validation'):
+                    run_experiment.main()
+            for name in ['split_users.json', 'data_manifest.json']:
+                self.assertEqual((folder / name).read_text(), 'original validation record')
+
+    def test_empty_test_cohort_has_a_clear_error(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            run_experiment.write_json(folder / 'frozen_choices.json', {'signature': {'same': True}})
+            with patch.object(run_experiment, 'profiles_for', return_value=([], {})):
+                with self.assertRaisesRegex(RuntimeError, 'No eligible test users'):
+                    run_experiment.test(self.train, self.ratings, {'test': []}, {'same': True}, folder)
+            self.assertFalse((folder / 'test_cohort.json').exists())
+
+    def test_matched_backbone_outputs_stay_separate_from_primary_results(self):
+        model = fit_factors(self.train, factors=3, strength=1., epochs=3)
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / 'models').mkdir()
+            path = folder / 'models' / 'small_model.npz'
+            model.save(path)
+            signature = {'fixture': True}
+            choices = {str(b): {
+                'factorization': {'model': 'small_model', 'weight': None},
+                'hybrid': {'model': 'small_model', 'weight': a},
+            } for b, a in [(5, 1.), (10, .5), (20, 0.)]}
+            run_experiment.write_json(folder / 'frozen_choices.json', {
+                'signature': signature, 'selected': choices,
+                'model_sha256': {path.name: run_experiment.sha256(path)},
+            })
+            with patch.object(run_experiment, 'make_plots'), patch('builtins.print'):
+                run_experiment.test(self.train, self.ratings, {'test': np.arange(8, 15)}, signature, folder)
+            primary = pd.read_csv(folder / 'test_summary.csv')
+            matched = pd.read_csv(folder / 'matched_backbone_summary.csv')
+            self.assertEqual(len(primary), 12)
+            self.assertEqual(set(primary.method), {'popularity', 'genre', 'factorization', 'hybrid'})
+            self.assertEqual(len(matched), 6)
+            self.assertEqual(set(matched.budget), {5, 10, 20})
+            self.assertEqual(set(matched.model), {'small_model'})
+            for budget in (5, 10, 20):
+                a = pd.read_csv(folder / f'matched_backbone_hybrid_{budget}_users.csv')
+                b = pd.read_csv(folder / f'test_hybrid_{budget}_users.csv')
+                pd.testing.assert_frame_equal(a, b)
+            interval = json.loads((folder / 'matched_backbone_comparison.json').read_text())
+            for field in ['mean_difference', 'ci95_low', 'ci95_high']:
+                self.assertEqual(interval['hybrid_minus_same_backbone_at_5'][field], 0.)
 
 
 if __name__ == '__main__': unittest.main()

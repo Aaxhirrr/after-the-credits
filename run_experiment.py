@@ -37,13 +37,23 @@ def model_name(k, strength):
     return f'factors_{k}_regularization_{strength:g}'
 
 
+def write_provenance(train, ratings, splits, signature, out):
+    write_json(out / 'split_users.json', {k: v.tolist() for k, v in splits.items()})
+    write_json(out / 'data_manifest.json', {
+        'source': 'MovieLens 1M', 'sha256': signature['data_sha256'],
+        'ratings': len(ratings), 'users': ratings.user.nunique(),
+        'training_ratings': len(train.rating), 'training_catalog': len(train.movie_ids),
+        'training_users': len(train.user_ids),
+    })
+
+
 def make_plots(summary, out):
     plt.rcParams.update({'font.size': 11, 'axes.spines.top': False, 'axes.spines.right': False})
     fig, ax = plt.subplots(figsize=(7.2, 4.5))
     for method, frame in summary.groupby('method', sort=False):
         ax.plot(frame.budget, frame.ndcg10, marker='o', label=method)
     ax.set(xlabel='Ratings revealed per user', ylabel='Mean NDCG@10', xticks=BUDGETS,
-           title='How much history helps?')
+           title='How much does history help?')
     ax.legend(frameon=False)
     fig.tight_layout()
     fig.savefig(out / 'recommendation_quality.png', dpi=170)
@@ -65,6 +75,7 @@ def validate(train, ratings, splits, signature, out, epochs):
     profiles, cohort = profiles_for(ratings, splits['validation'], train)
     if not profiles:
         raise RuntimeError('No eligible validation users.')
+    write_provenance(train, ratings, splits, signature, out)
     write_json(out / 'validation_cohort.json', cohort)
     all_rows = []
     for budget in BUDGETS:
@@ -107,6 +118,12 @@ def validate(train, ratings, splits, signature, out, epochs):
                 'weight': None if pd.isna(best.weight) else float(best.weight),
                 'validation_ndcg10': float(best.ndcg10)}
     frozen = {'signature': signature, 'selected': selected,
+              'matched_backbone_ablation': {
+                  'budgets': list(BUDGETS),
+                  'backbone': 'The validation-selected hybrid factor model at each budget.',
+                  'comparison': 'Selected hybrid weight versus the same factor model without genre scores.',
+                  'paired_interval_budget': 5,
+              },
               'model_sha256': {p.name: sha256(p) for p in sorted((out/'models').glob('*.npz'))}}
     write_json(out / 'frozen_choices.json', frozen)
     print('Validation choices frozen. The final test users have not been scored.', flush=True)
@@ -120,8 +137,11 @@ def test(train, ratings, splits, signature, out):
     if frozen['signature'] != signature:
         raise RuntimeError('Data, code, or settings changed after validation. Start a new run.')
     profiles, cohort = profiles_for(ratings, splits['test'], train)
+    if not profiles:
+        raise RuntimeError('No eligible test users.')
     write_json(out / 'test_cohort.json', cohort)
     summaries, details = [], {}
+    matched_summaries, matched_details = [], {}
     for budget in BUDGETS:
         scored, frames = evaluate(train, profiles, budget)
         for method in ['factorization', 'hybrid']:
@@ -133,6 +153,14 @@ def test(train, ratings, splits, signature, out):
                                    () if method == 'factorization' else (choice['weight'],))
             key = method if method == 'factorization' else f"hybrid_{choice['weight']:g}"
             scored[method], frames[method] = scores[key], raw[key]
+            if method == 'hybrid':
+                # Keeping the factor model fixed separates the blend from model selection.
+                for label, source, weight in [('factorization', 'factorization', 1.),
+                                               ('hybrid', key, choice['weight'])]:
+                    matched_summaries.append(dict(budget=budget, method=label,
+                        model=choice['model'], weight=weight, **scores[source]))
+                    matched_details[label, budget] = raw[source]
+                    raw[source].to_csv(out / f'matched_backbone_{label}_{budget}_users.csv', index=False)
         for method, values in scored.items():
             summaries.append(dict(budget=budget, method=method, **values))
             frame = frames[method]
@@ -140,6 +168,13 @@ def test(train, ratings, splits, signature, out):
             details[method, budget] = frame
     summary = pd.DataFrame(summaries)
     summary.to_csv(out / 'test_summary.csv', index=False)
+    pd.DataFrame(matched_summaries).to_csv(out / 'matched_backbone_summary.csv', index=False)
+    write_json(out / 'matched_backbone_comparison.json', {
+        'hybrid_minus_same_backbone_at_5': paired_interval(
+            matched_details['hybrid', 5], matched_details['factorization', 5]),
+        'interval_scope': 'Supplemental paired-user comparison declared before test scoring. '
+                          'Conditional on this split and the fitted models; no multiple-comparison correction.',
+    })
     comparisons = {
         'hybrid_minus_factorization_at_5': paired_interval(details['hybrid',5], details['factorization',5]),
         'factorization_minus_popularity_at_20': paired_interval(details['factorization',20], details['popularity',20]),
@@ -168,11 +203,6 @@ def main():
                  'seed': SEED, 'epochs': args.epochs,
                  'python': platform.python_version(), 'numpy': np.__version__,
                  'pandas': pd.__version__, 'scipy': scipy.__version__}
-    write_json(args.out / 'split_users.json', {k:v.tolist() for k,v in splits.items()})
-    write_json(args.out / 'data_manifest.json', {'source': 'MovieLens 1M', 'sha256': archive_hash,
-               'ratings': len(ratings), 'users': ratings.user.nunique(),
-               'training_ratings': len(train.rating), 'training_catalog': len(train.movie_ids),
-               'training_users': len(train.user_ids)})
     print(f'Training: {len(train.rating):,} ratings, {len(train.user_ids):,} users, {len(train.movie_ids):,} movies', flush=True)
     with threadpool_limits(limits=1):
         if args.stage == 'validate':
