@@ -8,4 +8,4 @@ The interface is file based: MovieLens ZIP input -> pandas tables and NumPy arra
 
 The PDF uses ReportLab and pypdf. The builder copies the original proposal as an opaque appendix and verifies unchanged page content streams; it does not extract or rewrite the protected statement.
 
-Source files and provenance JSON use LF line endings. No credentials, raw MovieLens archive, local environment, or cached model files are included in the source package.
+Python source uses LF line endings. JSON provenance is preserved byte for byte in Git because its exact bytes are used in the verification hashes. No credentials, raw MovieLens archive, local environment, or cached model files are included in the source package.
