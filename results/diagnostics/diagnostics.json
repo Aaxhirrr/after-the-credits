@@ -1,0 +1,229 @@
+{
+  "data": {
+    "cohorts": {
+      "test": {
+        "assigned_ratings": 142858,
+        "assigned_users": 906,
+        "candidate_count_quantiles": {
+          "max": 3652.0,
+          "median": 3652.0,
+          "min": 3652.0,
+          "q25": 3652.0,
+          "q75": 3652.0,
+          "q90": 3652.0
+        },
+        "distinct_movies_outside_training_catalog": 16,
+        "evaluated_users": 793,
+        "heldout_positive_count_quantiles": {
+          "max": 788.0,
+          "median": 53.0,
+          "min": 2.0,
+          "q25": 23.0,
+          "q75": 114.0,
+          "q90": 199.0
+        },
+        "no_heldout_positive": 0,
+        "ratings_outside_training_catalog": 17,
+        "too_few_ratings": 113
+      },
+      "validation": {
+        "assigned_ratings": 141124,
+        "assigned_users": 906,
+        "candidate_count_quantiles": {
+          "max": 3652.0,
+          "median": 3652.0,
+          "min": 3652.0,
+          "q25": 3652.0,
+          "q75": 3652.0,
+          "q90": 3652.0
+        },
+        "distinct_movies_outside_training_catalog": 24,
+        "evaluated_users": 788,
+        "heldout_positive_count_quantiles": {
+          "max": 1097.0,
+          "median": 53.0,
+          "min": 2.0,
+          "q25": 22.0,
+          "q75": 115.25,
+          "q90": 222.30000000000007
+        },
+        "no_heldout_positive": 2,
+        "ratings_outside_training_catalog": 25,
+        "too_few_ratings": 116
+      }
+    },
+    "data_sha256": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
+    "metadata_movies": 3883,
+    "metadata_movies_without_ratings": 177,
+    "observed_density_over_rated_movies": 0.044683625622312845,
+    "positive_rating_fraction": 0.5751607913945985,
+    "rated_movies": 3706,
+    "rated_movies_outside_training_catalog": 34,
+    "rating_mean": 3.581564453029317,
+    "ratings": 1000209,
+    "ratings_per_user_quantiles": {
+      "max": 2314.0,
+      "median": 96.0,
+      "min": 20.0,
+      "q25": 44.0,
+      "q75": 208.0,
+      "q90": 400.0
+    },
+    "timestamp_max_utc": "2003-02-28T17:49:50+00:00",
+    "timestamp_min_utc": "2000-04-25T23:05:32+00:00",
+    "training_catalog_movies": 3672,
+    "training_catalog_movies_without_positive_ratings": 187,
+    "training_positive_counts_per_movie_quantiles": {
+      "max": 1999.0,
+      "median": 33.0,
+      "min": 0.0,
+      "q25": 8.0,
+      "q75": 125.25,
+      "q90": 314.9000000000001
+    },
+    "training_ratings_per_movie_quantiles": {
+      "max": 2403.0,
+      "median": 92.0,
+      "min": 1.0,
+      "q25": 25.0,
+      "q75": 253.0,
+      "q90": 521.0
+    },
+    "users": 6040
+  },
+  "figure_captions": {
+    "data_overview.png": "Rating frequencies use the full dataset; user activity uses all ratings; movie activity uses only background training ratings. Activity axes are logarithmic.",
+    "factorization_popularity_differences.png": "Paired test-user NDCG@10 differences between factorization and popularity with 20 revealed ratings. Positive values favor factorization. The solid line marks zero and the dashed line marks the mean; ties use an absolute tolerance of 1e-12.",
+    "paired_user_differences.png": "Individual paired NDCG@10 differences for the two planned comparisons and the matched-model ablation. Positive values favor the first method; ties use an absolute tolerance of 1e-12.",
+    "recall_by_history.png": "Mean test Recall@10 on the same eligible users and candidate sets at each history budget.",
+    "training_objectives.png": "Regularized training objective divided by its own initial value. Each line is a separate fit; decreasing values do not prove a global optimum or convergence.",
+    "validation_blend_sensitivity.png": "At each collaborative weight, the curve shows the best validation NDCG@10 across the nine factor models. This is a validation envelope, not a fixed-model ablation or a test comparison.",
+    "validation_factor_grid.png": "Mean validation NDCG@10 for each factor count and regularization value. All panels use the same color scale."
+  },
+  "paired_comparisons": [
+    {
+      "comparison": "H1: hybrid minus factorization, 5 ratings",
+      "losses": 0,
+      "mean_difference": 0.0,
+      "median_difference": 0.0,
+      "ties": 793,
+      "users": 793,
+      "win_fraction": 0.0,
+      "wins": 0
+    },
+    {
+      "comparison": "H2: factorization minus popularity, 20 ratings",
+      "losses": 440,
+      "mean_difference": -0.07527495632295045,
+      "median_difference": -0.04454736137484558,
+      "ties": 131,
+      "users": 793,
+      "win_fraction": 0.27994955863808324,
+      "wins": 222
+    },
+    {
+      "comparison": "Matched model: hybrid minus factorization, 5 ratings",
+      "losses": 0,
+      "mean_difference": 0.0,
+      "median_difference": 0.0,
+      "ties": 793,
+      "users": 793,
+      "win_fraction": 0.0,
+      "wins": 0
+    }
+  ],
+  "scope": "Descriptive analysis after frozen test scoring; no model selection changes.",
+  "test_run_sha256": "6b1ec9c760e252a2c4f72582f667378a0f32750de0fc10ba79359c86218c00e9",
+  "training": [
+    {
+      "epochs": 20,
+      "factors": 10,
+      "final_objective": 397907.83265434153,
+      "initial_objective": 897160.624930003,
+      "last_relative_decrease": 0.0007729736698711291,
+      "monotone": true,
+      "reached_stopping_tolerance": false,
+      "regularization": 0.1
+    },
+    {
+      "epochs": 20,
+      "factors": 10,
+      "final_objective": 413884.50494288775,
+      "initial_objective": 897869.5316613561,
+      "last_relative_decrease": 0.0003855909363045132,
+      "monotone": true,
+      "reached_stopping_tolerance": false,
+      "regularization": 1.0
+    },
+    {
+      "epochs": 20,
+      "factors": 10,
+      "final_objective": 497640.9380572276,
+      "initial_objective": 904958.598974887,
+      "last_relative_decrease": 8.830460366105185e-05,
+      "monotone": true,
+      "reached_stopping_tolerance": true,
+      "regularization": 10.0
+    },
+    {
+      "epochs": 20,
+      "factors": 20,
+      "final_objective": 321595.9247212343,
+      "initial_objective": 897956.718217104,
+      "last_relative_decrease": 0.0016314857621815716,
+      "monotone": true,
+      "reached_stopping_tolerance": false,
+      "regularization": 0.1
+    },
+    {
+      "epochs": 20,
+      "factors": 20,
+      "final_objective": 346344.44463703624,
+      "initial_objective": 899378.0514031656,
+      "last_relative_decrease": 0.0009360832882921666,
+      "monotone": true,
+      "reached_stopping_tolerance": false,
+      "regularization": 1.0
+    },
+    {
+      "epochs": 20,
+      "factors": 20,
+      "final_objective": 467603.37481807417,
+      "initial_objective": 913591.3832637814,
+      "last_relative_decrease": 0.00013050277724517372,
+      "monotone": true,
+      "reached_stopping_tolerance": false,
+      "regularization": 10.0
+    },
+    {
+      "epochs": 20,
+      "factors": 40,
+      "final_objective": 218493.81251934677,
+      "initial_objective": 899617.4588713639,
+      "last_relative_decrease": 0.0035509208410463146,
+      "monotone": true,
+      "reached_stopping_tolerance": false,
+      "regularization": 0.1
+    },
+    {
+      "epochs": 20,
+      "factors": 40,
+      "final_objective": 253589.79542753522,
+      "initial_objective": 902456.697509977,
+      "last_relative_decrease": 0.0019123395627167169,
+      "monotone": true,
+      "reached_stopping_tolerance": false,
+      "regularization": 1.0
+    },
+    {
+      "epochs": 20,
+      "factors": 40,
+      "final_objective": 429125.0156725022,
+      "initial_objective": 930849.0838961082,
+      "last_relative_decrease": 0.0002749647888938505,
+      "monotone": true,
+      "reached_stopping_tolerance": false,
+      "regularization": 10.0
+    }
+  ]
+}

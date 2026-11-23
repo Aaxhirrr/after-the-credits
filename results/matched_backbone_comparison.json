@@ -1,0 +1,10 @@
+{
+  "hybrid_minus_same_backbone_at_5": {
+    "ci95_high": 0.0,
+    "ci95_low": 0.0,
+    "mean_difference": 0.0,
+    "resamples": 1000,
+    "users": 793
+  },
+  "interval_scope": "Supplemental paired-user comparison declared before test scoring. Conditional on this split and the fitted models; no multiple-comparison correction."
+}

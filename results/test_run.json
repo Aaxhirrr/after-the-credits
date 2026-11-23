@@ -1,0 +1,13 @@
+{
+  "frozen_choices_sha256": "df4e82abbda79b45c17f0171a58e310c02acd700962997679f0b945e19074f66",
+  "signature": {
+    "code_sha256": "083f434801e3e73093870ccd84bf0192bc9ff4b954b54b3378e9854f8c0180a9",
+    "data_sha256": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
+    "epochs": 20,
+    "numpy": "2.2.6",
+    "pandas": "2.3.2",
+    "python": "3.13.7",
+    "scipy": "1.16.1",
+    "seed": 422
+  }
+}

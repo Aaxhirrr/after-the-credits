@@ -112,12 +112,22 @@ def validation_figures(results, out):
 
 def test_figures(results, out, summary):
     fig, ax = plt.subplots(figsize=(7.4, 4.3))
+    styles = {'popularity': ('-', 'o'), 'genre': ('-', 's'),
+              'factorization': ('-', 'o'), 'hybrid': ('--', 'x')}
+    cf_recall = summary[summary.method == 'factorization'].sort_values('budget').recall10.to_numpy()
+    hybrid_recall = summary[summary.method == 'hybrid'].sort_values('budget').recall10.to_numpy()
+    same_recall = np.allclose(cf_recall, hybrid_recall, rtol=0, atol=1e-12)
     for method, frame in summary.groupby('method', sort=False):
         frame = frame.sort_values('budget')
-        ax.plot(frame.budget, frame.recall10, marker='o', label=LABELS[method])
+        line, marker = styles[method]
+        label = LABELS[method]
+        if method == 'hybrid' and same_recall:
+            label += ' (overlaps factorization)'
+        ax.plot(frame.budget, frame.recall10, linestyle=line, marker=marker,
+                markersize=7, label=label)
     ax.set(xlabel='Ratings revealed per user', ylabel='Mean Recall@10', xticks=BUDGETS,
            title='How many held-out favorites were found?')
-    ax.legend(frameon=False)
+    ax.legend(frameon=False, loc='lower left', bbox_to_anchor=(.02, .16), fontsize=9)
     save_figure(fig, out, 'recall_by_history.png', 'Recall by revealed history')
     comparisons = [
         ('H1: hybrid minus factorization, 5 ratings', 'test_hybrid_5_users.csv', 'test_factorization_5_users.csv'),
@@ -145,6 +155,19 @@ def test_figures(results, out, summary):
         ax.set(title=label, xlabel='Per-user NDCG@10 difference', ylabel='Users')
         ax.text(.98, .9, f'{wins} wins / {ties} ties / {losses} losses', ha='right', va='top',
                 transform=ax.transAxes, fontsize=9)
+        if left_name == 'test_factorization_20_users.csv':
+            single, detail = plt.subplots(figsize=(7.4, 4.2))
+            detail.hist(difference, bins=np.linspace(-bound, bound, 32), color='#38688f')
+            detail.axvline(0, color='#222222', linewidth=1.3, label='No difference')
+            detail.axvline(difference.mean(), color='#b55b32', linewidth=1.8, linestyle='--',
+                           label=f'Mean difference = {difference.mean():.4f}')
+            detail.set(title='Factorization minus popularity at 20 ratings',
+                       xlabel='Per-user NDCG@10 difference', ylabel='Users')
+            detail.text(.98, .94, f'{wins} wins / {ties} ties / {losses} losses',
+                        ha='right', va='top', transform=detail.transAxes, fontsize=10)
+            detail.legend(frameon=False, loc='upper left', fontsize=9)
+            save_figure(single, out, 'factorization_popularity_differences.png',
+                        'Factorization minus popularity at 20 ratings')
     save_figure(fig, out, 'paired_user_differences.png', 'Distribution of paired NDCG differences')
     pd.DataFrame(rows).to_csv(out / 'paired_user_comparisons.csv', index=False)
     return rows
@@ -231,6 +254,7 @@ def main():
         'validation_blend_sensitivity.png': 'At each collaborative weight, the curve shows the best validation NDCG@10 across the nine factor models. This is a validation envelope, not a fixed-model ablation or a test comparison.',
         'recall_by_history.png': 'Mean test Recall@10 on the same eligible users and candidate sets at each history budget.',
         'paired_user_differences.png': 'Individual paired NDCG@10 differences for the two planned comparisons and the matched-model ablation. Positive values favor the first method; ties use an absolute tolerance of 1e-12.',
+        'factorization_popularity_differences.png': 'Paired test-user NDCG@10 differences between factorization and popularity with 20 revealed ratings. Positive values favor factorization. The solid line marks zero and the dashed line marks the mean; ties use an absolute tolerance of 1e-12.',
         'data_overview.png': 'Rating frequencies use the full dataset; user activity uses all ratings; movie activity uses only background training ratings. Activity axes are logarithmic.',
     }
     write_json(out / 'diagnostics.json', {'scope': 'Descriptive analysis after frozen test scoring; no model selection changes.',
