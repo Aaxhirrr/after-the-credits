@@ -8,6 +8,8 @@ How much can a recommendation system learn from 5, 10, or 20 ratings? This proje
 
 [Read the final paper](report/After_the_Credits_Final_Report.pdf) · [Open the executed notebook](notebooks/after_the_credits.ipynb) · [View the test results](results/test_summary.csv)
 
+[Submission folder: paper and reproducibility package](https://drive.google.com/drive/folders/1ku8e35LUTCn-s8C9UXIY_R6kA3-vobXt)
+
 ## What happened
 
 Popularity had the highest mean NDCG@10 at all three history sizes. Factorization improved with more ratings, but did not catch up at twenty. Validation selected a hybrid weight of one, so the selected hybrid was identical to factorization.

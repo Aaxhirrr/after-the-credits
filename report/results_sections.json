@@ -148,6 +148,14 @@
       "Assistance and correction record. A review identified that independently tuning the hybrid and factorization would not isolate a genre effect. The matched-model check was added before test scoring. The review also corrected the interpretation of the iteration limit: a decreasing objective was not described as convergence. Provenance checks protect the saved model choices, and an independent calculation reproduced the per-user ranking metrics. These corrections make the method and its claims easier to verify.",
       "9. Data availability. The official MovieLens 1M download and its terms are linked in reference [9]. Raw data are not redistributed. The repository contains download code, the data checksum, reproducible scripts, an executed notebook, validation choices, per-user evaluation tables, diagnostics, and this report. Learned model files are rebuilt locally from the declared data and settings. The original output tables remain available so a rerun can be compared with the reported results.",
       "The paper and its reproducibility files are provided together in the final submission package. The private working repository is https://github.com/Aaxhirrr/after-the-credits. The package contains the source, executed notebook, recorded results, and instructions for rebuilding the models; it does not require access to that repository once downloaded."
+    ],
+    "references": [
+      {
+        "text": "Submission files",
+        "links": {
+          "Paper and reproducibility package": "https://drive.google.com/drive/folders/1ku8e35LUTCn-s8C9UXIY_R6kA3-vobXt"
+        }
+      }
     ]
   },
   {
