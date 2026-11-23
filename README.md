@@ -8,7 +8,7 @@ How much can a recommendation system learn from 5, 10, or 20 ratings? This proje
 
 [Read the final paper](report/After_the_Credits_Final_Report.pdf) · [Open the executed notebook](notebooks/after_the_credits.ipynb) · [View the test results](results/test_summary.csv)
 
-[Submission folder: paper and reproducibility package](https://drive.google.com/drive/folders/1ku8e35LUTCn-s8C9UXIY_R6kA3-vobXt)
+[Backup copies of the paper and code package](https://drive.google.com/drive/folders/1ku8e35LUTCn-s8C9UXIY_R6kA3-vobXt)
 
 ## What happened
 
@@ -86,4 +86,4 @@ Dataset acknowledgment: F. Maxwell Harper and Joseph A. Konstan (2015), [The Mov
 
 ## Submission access
 
-Canvas accepts a website URL. This working repository is private, so its URL requires grader access. The final handoff includes the paper and a source-and-results package for sharing through an accessible document link.
+The [MAT 422 student guide](https://github.com/DynamicLLM/MAT422/blob/main/Projects/README_student_guide.md) asks for the GitHub repository URL in Canvas. The [final project branch](https://github.com/Aaxhirrr/after-the-credits/tree/AASHIR/final-project) contains the paper, executed notebook, code, and results. While this repository is private, the grader needs access to open it.
