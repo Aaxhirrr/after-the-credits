@@ -1,36 +1,34 @@
 # After the credits
 
-**Movie recommendations with limited rating history**
-
 Aashir Javed | MAT 422 | Final project
 
-How much can a recommendation system learn from 5, 10, or 20 ratings? This project compares popularity, genre similarity, regularized matrix factorization, and a weighted hybrid on MovieLens 1M.
+I watch three or four movies most weeks, so I was curious how quickly a recommender could pick up on someone's taste. If you rate just five movies, can it already give you a better top ten than a list of popular movies? I used MovieLens 1M to try that with 5, 10, and 20 ratings per viewer.
 
 [Read the final paper](report/After_the_Credits_Final_Report.pdf) · [Open the executed notebook](notebooks/after_the_credits.ipynb) · [View the test results](results/test_summary.csv)
 
 [Backup copies of the paper and code package](https://drive.google.com/drive/folders/1ku8e35LUTCn-s8C9UXIY_R6kA3-vobXt)
 
-## What happened
+## What I found
 
-Popularity had the highest mean NDCG@10 at all three history sizes. Factorization improved with more ratings, but did not catch up at twenty. Validation selected a hybrid weight of one, so the selected hybrid was identical to factorization.
+The popularity list came out ahead all three times. I scored each top ten by where it placed movies the viewer later rated four or five stars. Putting one of those movies second earns more credit than putting it ninth. The table shows that score (NDCG@10), averaged over the same 793 viewers.
 
 | Revealed ratings | Popularity | Genre | Factorization | Selected hybrid |
 |---:|---:|---:|---:|---:|
 | 5 | 0.32614 | 0.07103 | 0.20338 | 0.20338 |
 | 10 | 0.32614 | 0.07399 | 0.22224 | 0.22224 |
-| 20 | 0.32614 | 0.07354 | 0.25087 | 0.25087 |
+| 20 | 0.32614 | 0.07355 | 0.25087 | 0.25087 |
 
-These are mean NDCG@10 values for the same 793 test users. At twenty ratings, factorization minus popularity was -0.07527, with an unadjusted paired 95% bootstrap interval of [-0.09081, -0.06009]. Both original hypotheses were unsupported. The paper explains that result and the limits of the offline comparison.
+I expected adding genres to help most at five ratings. Instead, validation gave genre similarity zero weight, which is why the last two columns match. I also expected factorization to beat popularity by twenty ratings. It got closer as it saw more ratings, but popularity still led by 0.07527 points. The paired 95% bootstrap interval for that lead was 0.06009 to 0.09081, before any adjustment for multiple comparisons.
 
-## Run it
+## Running it yourself
 
-Use Python 3.13.7 to match the recorded run. Download this branch or the supplied source package, open a terminal in its root folder, and create an environment:
+I used Python 3.13.7. To repeat the experiment, download the repository or unzip the backup package. Open a terminal in the folder containing `run_experiment.py` and create a virtual environment.
 
 ```text
 python -m venv .venv
 ```
 
-Activate it on Windows with `.venv\Scripts\activate`, or on macOS/Linux with `source .venv/bin/activate`, then run:
+Activate it on Windows with `.venv\Scripts\activate`, or on macOS/Linux with `source .venv/bin/activate`, then run the commands below.
 
 ```text
 python -m pip install -r requirements.txt
@@ -40,23 +38,19 @@ python run_experiment.py --stage test --out .qa/reproduction
 python scripts/make_diagnostics.py --results .qa/reproduction
 ```
 
-The first run downloads MovieLens 1M from GroupLens. Internet access is needed for that download and package installation. The grid fits nine models and took several minutes on the development machine. Model files stay local. These commands preserve the paper results under `results/`.
+The first run downloads MovieLens 1M from GroupLens and fits nine models. That took several minutes on my machine. The commands above write to `.qa/reproduction`. If you run the experiment again, use a fresh output folder so you can compare the two runs. The original tables are in `results/`, and [the saved settings](results/frozen_choices.json) include the software versions and code fingerprint. Small numerical differences are possible on another machine.
 
-Open `notebooks/after_the_credits.ipynb` in Jupyter or an editor with notebook support and choose the environment containing these packages. Run the cells in order. The notebook verifies source, data, settings, model hashes, and test provenance. A fresh download rebuilds missing models under `.qa/notebook_run`, preserving the recorded results. The editable five-movie example is fictional, not a claim about my personal ratings.
+You can also open the [notebook](notebooks/after_the_credits.ipynb) in Jupyter, select the environment you just created, and run the cells in order. It checks that the data, code, model settings, and saved results belong to the same run. On a fresh checkout it rebuilds missing models under `.qa/notebook_run`. There’s a fictional five-movie profile near the end you can edit to see how the recommendations change.
 
-Use a new output folder for a new experiment. Validation refuses to overwrite a completed test run. Floating-point values can vary with platform and numerical libraries; the recorded versions and source fingerprint are in `results/frozen_choices.json`.
+## How I compared the recommendations
 
-## Experiment
+I used seed 422 to split the viewers into three groups. Ratings from 4,228 people determined which 3,672 movies made the catalog and how the models scored them. I set aside 906 other viewers for choosing the settings and 906 for the final test. To be included in the comparison, a viewer needed at least 30 ratings in the catalog and at least one later movie they rated four or five stars.
 
-- Seed 422 assigns 4,228 users to background training and 906 each to validation and test.
-- Background data determine the 3,672-movie catalog and learned movie parameters.
-- Eligible evaluation users need at least thirty catalog ratings and a held-out positive.
-- The earliest twenty ratings form a pool. Models see the first 5, 10, or 20; all twenty pool movies stay excluded from candidates at every budget.
-- Later four- and five-star ratings are positive targets. All 3,652 eligible movies are ranked.
-- Validation selects factors, regularization, and blend weights before final test scoring.
-- Saved outputs include NDCG@10, Recall@10, coverage, cohort counts, objectives, and paired comparisons.
+For each viewer, I started with their earliest 20 catalog ratings and revealed the first 5, 10, or 20. I kept all 20 of those movies out of the recommendations every time. That left the same 3,652 movies to rank at each step. It also kept the target movies fixed, so I could see what changed when the model learned a little more about the same person.
 
-This simulates limited information about established users. It does not model one historical deployment date. Unrated movies are unjudged rather than known dislikes, and coverage is not a fairness measure. See the [protocol](docs/study_protocol.md).
+I chose the number of factors, regularization strength, and hybrid weight on validation users before scoring the test group. Alongside NDCG@10, I saved Recall@10 and catalog coverage. Recall tells me how many of a viewer’s later favorites made the list. Coverage tells me how much of the catalog appeared across everyone’s lists.
+
+One limit matters when reading the results. MovieLens only records movies people chose to rate. A recommendation could be a good fit and still earn no credit if that viewer never rated it. The [study protocol](docs/study_protocol.md) explains how I handled those missing judgments and what the user split can tell us.
 
 ## Files
 
@@ -74,12 +68,12 @@ This simulates limited information about established users. It does not model on
 | `prompts/` | Assistance and correction record |
 | `proposal/` | Submitted plan preserved unchanged |
 
-The final PDF has 22 pages, including the workflow discussion and references, followed by the two-page original proposal. Its disclosure is carried forward unchanged. The appendix's expected-results discussion belongs to the proposal stage.
+I included my original two-page proposal after the 22-page paper so you can compare what I expected with what actually happened.
 
-To rebuild the paper, install `requirements-report.txt` and run `python scripts/build_report.py`. The source text discusses the recorded experiment and needs review before using different results. Rebuilt documents still need visual layout checks.
+To rebuild the PDF from the saved results, run `python -m pip install -r requirements-report.txt` and then `python scripts/build_report.py`. If you change the experiment, review the written discussion and the layout of the new PDF too.
 
 ## Data
 
-[MovieLens 1M](https://grouplens.org/datasets/movielens/1m/) is supplied by GroupLens. See the [official README and terms](https://files.grouplens.org/datasets/movielens/ml-1m-README.txt). Raw data are excluded from this repository and the submission package; the loader downloads the official archive.
+I used the [MovieLens 1M release from GroupLens](https://grouplens.org/datasets/movielens/1m/). The loader downloads the official archive when you run the project. GroupLens provides the [dataset description and terms of use](https://files.grouplens.org/datasets/movielens/ml-1m-README.txt).
 
-Dataset acknowledgment: F. Maxwell Harper and Joseph A. Konstan (2015), [The MovieLens Datasets: History and Context](https://doi.org/10.1145/2827872). The paper includes linked modeling and evaluation references.
+For the history of the dataset, see F. Maxwell Harper and Joseph A. Konstan’s 2015 paper, [The MovieLens Datasets: History and Context](https://doi.org/10.1145/2827872).
