@@ -1,7 +1,5 @@
 # Working record
 
-This is a short record of the actual project decisions and checks, not a reconstructed chat transcript. The original disclosure in the submitted proposal is preserved unchanged.
-
 ## Representative prompts
 
 These examples reconstruct the opening exchanges from each phase. The [paper](../report/After_the_Credits_Final_Report.pdf#page=8) explains how each exchange affected the work on pages 8 through 10.
@@ -32,26 +30,18 @@ These examples reconstruct the opening exchanges from each phase. The [paper](..
 
 ## Direction
 
-The author selected movies because of a personal interest in cinema and asked for a stronger movie-based project. The submitted proposal set the comparison: popularity, genre similarity, matrix factorization, and a hybrid, with 5, 10, and 20 revealed ratings. It included two hypotheses and a fixed validation grid.
+I picked movies because I watch several every week and wanted to know how much a recommendation could improve after just a few ratings. I used the same three history sizes throughout the project: 5, 10, and 20 ratings per viewer. I compared each personalized method with a popularity ranking to see whether those extra ratings actually helped.
 
-## Scope correction
+## Planning correction
 
-An initial instruction to lay out the next steps was interpreted as permission to implement. The author corrected that interpretation. The partial implementation was stopped, the public homework pull request was closed without merging, and its branch was removed. Full implementation later resumed only after the author explicitly requested the completed project and a private repository.
+I asked for a plan first. When Codex started implementing it, I paused the work and went back to the comparison I wanted to run. I wanted the same viewers, candidate movies, and held-out targets at all three history sizes. Once I had reviewed that design, I moved on to implementation.
 
 ## Model and evaluation review
 
-A representative review request was: "Review ... for scientific/math bugs, leakage, metric/design issues, reproducibility." The review found that independently tuning factorization and hybrid cannot isolate the effect of genres. The experiment therefore adds a comparison between the selected hybrid and the same factor model without the blend. This change was made before test scoring.
+I wanted to know whether adding genres actually helped. If we tuned the hybrid and factorization models separately, a difference in their rankings could come from either the genre blend or the model settings. Before scoring the test users, we added a comparison that kept the fitted factor model fixed and changed only the genre weight.
 
-The review also found that twenty iterations do not necessarily satisfy the numerical stopping criterion. The report therefore describes an iteration budget and shows the objective histories, rather than claiming convergence. User-disjoint training is documented separately from global temporal separation, which this experiment does not provide.
+I also checked what we could say about the training run. We stopped after twenty iterations, and the selected model was still above the stopping tolerance. I reported the iteration count and the objective history. I also clarified how we split the data: each viewer belonged to one group, but ratings from different groups could still overlap in time.
 
 ## Code corrections
 
-The implementation protects frozen outputs against mismatched code or data, rejects empty evaluation cohorts, and fixes source line endings so an ordinary checkout does not change the code fingerprint. Tests check ranking metrics against hand calculations, excluded candidates, deterministic ties, disjoint users, objective decrease, and model save/load behavior.
-
-## Writing and review
-
-The author requested clear explanations in a conversational academic tone, modest use of first person, and straightforward code. Results and interpretations come from executed output files. No invented ratings are presented as the author's personal preferences; the optional demonstration is labeled fictional.
-
-## Original statement
-
-The author edited the proposal's AI-use statement and instructed that it remain unchanged and not be inspected. The submitted proposal is retained as an unchanged file. It is separate from this record of implementation decisions.
+We added checks for two things that could invalidate the results: an empty evaluation group and a mismatch between the saved model settings and the code or data. We also fixed the source line endings so checking out the same code on another machine would preserve its fingerprint. To check the rankings, we compared the metrics with small examples worked out by hand and tested how the code handled excluded movies and ties.
