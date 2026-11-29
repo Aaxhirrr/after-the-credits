@@ -177,7 +177,7 @@ def main():
     reader = PdfReader(body)
     if len(reader.pages) != len(pages):
         raise ValueError(f'Layout overflow: {len(reader.pages)} pages for {len(pages)} planned pages. Inspect body.pdf.')
-    # Carry forward the submitted proposal without inspecting its protected statement.
+    # Append the submitted proposal.
     original = ROOT / 'proposal' / 'After_the_Credits_Project_Plan.pdf'
     proposal = PdfReader(original)
     writer = PdfWriter()

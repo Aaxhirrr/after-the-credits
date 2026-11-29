@@ -12,7 +12,7 @@ The linked YourPaper_Rubric_percent.docx awards introduction 10%, related work 2
 
 The Canvas page also links an optional AI-agent project route. Its student guide requests a GitHub repository URL, runnable code, data-access instructions, prompts and iterations, saved results, and a final report. This repository includes those supporting materials as well as the paper.
 
-The repository is private at the author's request. A private GitHub link requires access for the grader; it is not an anonymously accessible submission link. Access must be resolved before submitting that link to Canvas.
+The repository is private. A private GitHub link requires access for the grader; it is not an anonymously accessible submission link. Access must be resolved before submitting that link to Canvas.
 
 Sources:
 - https://asu.instructure.com/courses/253497/files/137228107?wrap=1

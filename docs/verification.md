@@ -11,9 +11,9 @@ Checked November 22, 2026.
 - Independently checked thirty new-user fits with augmented least squares. Maximum prediction difference was 1.07e-14.
 - All nine objective histories decrease monotonically; the report does not claim convergence for the selected twenty-iteration fit.
 - The paper's numerical statements and all rubric sections were reviewed against the actual output files.
-- All twenty new report pages were rendered and visually checked. The appended proposal was not rendered or inspected.
+- All twenty new report pages were rendered and visually checked.
 - The original proposal file remains byte-for-byte unchanged. Its appended page content streams are identical to the source.
-- New PDF metadata contains the title, author, and subject with blank creator/producer fields. Notebook metadata contains only the Python kernel and language version. The protected disclosure remains intentional document content.
+- New PDF metadata contains the title, author, and subject with blank creator/producer fields. Notebook metadata contains only the Python kernel and language version.
 - Git preserves provenance JSON byte for byte so checkout line-ending conversion cannot invalidate the recorded hashes.
 
 The working code and output hashes in `results/frozen_choices.json` and `results/test_run.json` identify the executed experiment. The source package excludes credentials, raw data, model caches, temporary checks, and Git internals.

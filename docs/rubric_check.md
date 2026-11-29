@@ -11,6 +11,6 @@ The Canvas paper rubric was checked against the final report, source, and execut
 | Comparison | 20% | Pages 18-19: effect sizes, intervals, per-user comparisons, matched model, relation to literature |
 | Conclusion | 10% | Page 20: unsupported hypotheses, implications, limitations, specific future work |
 
-The other requested sections are on page 21: acknowledgments, sole-author contributions, and data availability. Page 22 contains openable reference links. The 22-page body is single spaced; the two-page submitted proposal is appended unchanged to carry its protected statement forward.
+The other requested sections are on page 21: acknowledgments, sole-author contributions, and data availability. Page 22 contains openable reference links. The 22-page body is single spaced; the two-page submitted proposal is appended unchanged.
 
 The paper distinguishes observed numerical results from possible explanations. It does not claim global temporal separation, converged optimization, fairer recommendations from coverage alone, or statistically distinct hybrid performance when the chosen rankings are identical.
