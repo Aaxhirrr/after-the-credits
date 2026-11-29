@@ -83,7 +83,3 @@ To rebuild the paper, install `requirements-report.txt` and run `python scripts/
 [MovieLens 1M](https://grouplens.org/datasets/movielens/1m/) is supplied by GroupLens. See the [official README and terms](https://files.grouplens.org/datasets/movielens/ml-1m-README.txt). Raw data are excluded from this repository and the submission package; the loader downloads the official archive.
 
 Dataset acknowledgment: F. Maxwell Harper and Joseph A. Konstan (2015), [The MovieLens Datasets: History and Context](https://doi.org/10.1145/2827872). The paper includes linked modeling and evaluation references.
-
-## Submission access
-
-The [MAT 422 student guide](https://github.com/DynamicLLM/MAT422/blob/main/Projects/README_student_guide.md) asks for the GitHub repository URL in Canvas. The [final project branch](https://github.com/Aaxhirrr/after-the-credits/tree/AASHIR/final-project) contains the paper, executed notebook, code, and results. While this repository is private, the grader needs access to open it.
