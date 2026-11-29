@@ -1,0 +1,233 @@
+[
+  {
+    "title": "4. Experiment setups and result discussion",
+    "subtitle": "What validation selected",
+    "paragraphs": [
+      "Validation used 788 eligible users. At every history budget, the selected factorization model had forty factors and regularization strength ten. The selected hybrid used that same model with collaborative weight one. In other words, validation preferred not to include the genre score in the final blend. This decision was recorded before the final test results were available.",
+      "The table gives the selected settings; the heatmaps show the factorization search rather than only its winning row. Both the factor count and regularization are at the upper edge of the declared grid. The results identify the best of the tested settings, not a global optimum over all possible models. Expanding that grid after inspecting the test outcomes would require a new, separately evaluated study."
+    ],
+    "table": "selected",
+    "figures": [
+      {
+        "path": "results/diagnostics/validation_factor_grid.png",
+        "width": 492,
+        "caption": "Figure 1. Mean validation NDCG@10 for factorization. Rows vary factor count and columns vary regularization. The three panels use the same color scale."
+      }
+    ],
+    "after": [
+      "The hybrid-weight search tells a consistent story. At five ratings, the best validation score across factor models is 0.19018 at weight 0.75 and 0.22898 at weight 1. At twenty ratings, the corresponding values are 0.23478 and 0.26933. Those are validation comparisons, not additional test-based choices. The full weight-sensitivity plot and every searched configuration are included with the saved results."
+    ]
+  },
+  {
+    "title": "4. Experiment setups and result discussion",
+    "subtitle": "Data patterns and optimization checks",
+    "paragraphs": [
+      "The dataset is sparse: about 4.47% of possible user-movie pairs among rated movies are observed. The median user has 96 ratings, while the most active has 2,314. Four- and five-star ratings account for about 57.52% of the records. These are descriptive properties of the available feedback, not estimates of how often a randomly selected viewer would like a randomly selected film.",
+      "All nine training objectives decreased monotonically. Only the ten-factor model with regularization ten reached the stated relative stopping tolerance by its final update. The selected forty-factor model's last relative decrease was about 0.000275, above the 0.0001 threshold. Its output is therefore a twenty-iteration fit with stable updates, not a demonstrated converged solution."
+    ],
+    "figures": [
+      {
+        "path": "results/diagnostics/training_objectives.png",
+        "width": 492,
+        "caption": "Figure 2. Each training objective divided by its own initial value. Curves show numerical progress within a fit. Different regularization penalties make their raw objective values unsuitable as a ranking-quality comparison."
+      },
+      {
+        "path": "results/diagnostics/data_overview.png",
+        "width": 492,
+        "caption": "Figure 3. Rating frequencies, user activity, and background movie activity. The two activity axes are logarithmic. The movie panel uses background training data only."
+      }
+    ],
+    "after": [
+      "These checks support the reliability of the calculations. They do not settle whether the model's objective is the best one for top-ten retrieval. The distinction becomes important when the ranking results are compared with popularity."
+    ]
+  },
+  {
+    "title": "4. Experiment setups and result discussion",
+    "subtitle": "The complete held-out comparison",
+    "paragraphs": [
+      "The final cohort contains 793 users. Of the 906 assigned test users, 113 were excluded because they had fewer than thirty ratings in the background catalog; none of the remaining users lacked a held-out positive. Each evaluated person has 3,652 candidate movies. The median number of held-out positive targets is 53, with a range from 2 to 788.",
+      "Popularity has the highest mean NDCG@10 and Recall@10 at all three history budgets. Its result stays constant because neither its positive-rating counts nor the candidate masks change when more profile ratings are revealed. Factorization improves with history, but the improvement does not close the gap to popularity. The selected hybrid exactly matches factorization because its weight is one."
+    ],
+    "table": "main",
+    "after": [
+      "Coverage is the percentage of the 3,672-movie background catalog recommended to at least one user. The complete per-user metric files are saved with these aggregate results.",
+      "The genre-only method recommends a much wider set of movies, but its NDCG@10 remains around 0.07. That is a useful reminder that reaching more of the catalog and retrieving known liked films are separate goals. None of these metrics alone measures how enjoyable the recommendations would feel in an actual viewing session."
+    ]
+  },
+  {
+    "title": "4. Experiment setups and result discussion",
+    "subtitle": "More ratings help the collaborative model",
+    "paragraphs": [
+      "Factorization's mean NDCG@10 rises from 0.20338 with five ratings to 0.22224 with ten and 0.25087 with twenty. The increase from five to twenty is about 0.04748, or 23.35% relative to the five-rating value. Since targets and candidates stay fixed, this descriptive change reflects giving the selected pipeline more rating information. It does not establish a causal effect for a population outside this evaluation design.",
+      "The pattern makes sense for the user-estimation step. Additional ratings give the ridge solve more observations from which to estimate preferences. The model does not have to rely as heavily on a small and potentially unrepresentative set of films. Even so, a profile of twenty ratings remains small relative to the movie catalog and the forty-dimensional representation.",
+      "The selected hybrid follows the same line. That overlap is not a plotting error: validation assigned zero weight to the genre component, so the two methods produce the same ranking. Keeping the hybrid in the comparison is useful because it records the outcome of the proposed combination rather than quietly dropping an unfavorable result."
+    ],
+    "figures": [
+      {
+        "path": "results/recommendation_quality.png",
+        "width": 450,
+        "caption": "Figure 4. Mean test NDCG@10 versus revealed ratings. Hybrid and factorization overlap exactly. Popularity is constant because the candidate sets and its background counts are unchanged."
+      }
+    ],
+    "after": [
+      "The increasing collaborative curve supports a limited conclusion: more revealed ratings help this model on these users. It does not support the stronger original expectation that twenty ratings would be enough to outperform the popularity baseline."
+    ]
+  },
+  {
+    "title": "4. Experiment setups and result discussion",
+    "subtitle": "Recall and catalog reach",
+    "paragraphs": [
+      "Recall tells the same broad story as NDCG. Popularity reaches a mean of 0.04929, while factorization rises from 0.02799 to 0.03638 as the history grows. These values are small partly because a ten-item list is compared with many held-out positives. The median test user has 53 such targets, and some have several hundred.",
+      "Coverage changes the comparison. Popularity recommends only 23 distinct movies across the test cohort, or 0.63% of the catalog. Factorization reaches 110, 150, and 236 movies at the three budgets. Genre reaches 955, 943, and 908. The broader reach comes with weaker recovery of known positives; it is not an automatic improvement in overall recommendation quality."
+    ],
+    "figures": [
+      {
+        "path": "results/diagnostics/recall_by_history.png",
+        "width": 360,
+        "caption": "Figure 5. Mean test Recall@10. Hybrid and factorization overlap."
+      },
+      {
+        "path": "results/catalog_coverage.png",
+        "width": 360,
+        "caption": "Figure 6. Aggregate catalog coverage. A high value does not establish within-list diversity, calibration, or fairness."
+      }
+    ]
+  },
+  {
+    "title": "5. Comparison",
+    "subtitle": "Testing the two proposal hypotheses",
+    "paragraphs": [
+      "H1 is not supported. The tuned hybrid and tuned factorization model are identical at five ratings, so every paired NDCG difference is zero. The interval [0, 0] follows from that deterministic identity. It should not be interpreted as unusually precise evidence that all possible hybrids and collaborative models are equivalent.",
+      "H2 is also not supported. At twenty ratings, factorization's mean NDCG is 0.07527 lower than popularity, with an unadjusted paired interval from -0.09081 to -0.06009. The observed direction is opposite to the hypothesis. Factorization wins for 222 users, ties for 131, and loses for 440. Its lower average is therefore not simply the result of one unusual user."
+    ],
+    "table": "comparisons",
+    "figures": [
+      {
+        "path": "results/diagnostics/factorization_popularity_differences.png",
+        "width": 440,
+        "caption": "Figure 7. Per-user NDCG differences for factorization minus popularity at twenty ratings. Positive values favor factorization. The selected hybrid comparisons are identically zero and are reported in Table 5."
+      }
+    ],
+    "after": [
+      "Intervals use 1,000 paired user bootstrap resamples. They condition on this one split and its fitted models and are not adjusted for multiple comparisons. The effect size and direction are more informative here than a simple success/failure label for the hypotheses."
+    ]
+  },
+  {
+    "title": "5. Comparison",
+    "subtitle": "What the baselines and the matched model tell us",
+    "paragraphs": [
+      "The matched-model check was intended to separate the effect of the genre blend from the effect of selecting a different factor model. In this run, both questions lead to the same outcome because validation selected the same forty-factor model and a hybrid weight of one everywhere. The matched comparison confirms that the implemented final hybrid contributes no additional genre signal. It does not test every possible way of incorporating content features.",
+      "This result fits the distinction in Burke's hybrid framework [3]: combining two signals is an opportunity, not a guarantee. Our genre representation is broad and its standalone ranking is weak. Mixing that ordering into the collaborative ordering can move relevant movies down as well as up. The validation results prefer the endpoint without genres. Richer metadata, learned content embeddings, or a different combination rule remain separate research possibilities.",
+      "Popularity's strong result also connects to the evaluation literature. The positive-count baseline favors movies with many observed positive ratings. Such movies have more opportunities to appear in held-out positives. A factor model may rank a less frequently rated movie highly, but if that viewer never rated it, the offline metric gives no credit. This is a plausible explanation for part of the difference, not an experimentally isolated cause.",
+      "The study therefore does not show that popularity is universally the best recommender. It shows that this baseline is the strongest of these four pipelines under this catalog, target definition, and history restriction. Ferrari Dacrema and colleagues [5] motivate taking that baseline seriously rather than assuming that extra model complexity guarantees progress. Our result supports that practical caution while using a different set of models and data conditions."
+    ],
+    "table": "matched",
+    "after": [
+      "The same factor model is used within each history budget. Equality is expected because the selected collaborative weight is one."
+    ]
+  },
+  {
+    "title": "6. Conclusion",
+    "subtitle": "What I would take forward",
+    "paragraphs": [
+      "The project began with the expectation that a small personal history, especially with genre information added, might improve on a popular-movies list. The experiment gives a more cautious answer. Popularity produced the highest average NDCG@10 and Recall@10 across all three budgets. Factorization benefited from seeing more ratings, but twenty ratings were still not enough to outperform that baseline. The tuned hybrid reduced to factorization because validation selected a collaborative weight of one.",
+      "That does not make the personalized methods useless. Factorization recommended a wider part of the catalog and performed better than popularity for some users. The result points to a tradeoff between recovering observed favorites and reaching beyond a small group of widely rated movies. Genre alone reached much further, but its low ranking scores show that broad labels were not enough to make those recommendations consistently match held-out positive ratings.",
+      "Several limitations matter before taking this result further. The cohort contains active users with enough ratings to hide most of their history, so it does not represent genuinely new viewers. Unrated candidates are unjudged, and exposure to popular movies can shape what is observed. The dataset is old. The user-disjoint split is not globally chronological, so background interactions can come from dates later than an evaluation profile. These limits are part of the meaning of the result, not small exceptions to it.",
+      "The model search is also bounded. It uses one split, one initialization seed, nine factor settings, five blend weights, and a maximum of twenty alternating iterations. The winning factor count and regularization sit at the upper edge of the grid. The selected fit had not reached the stopping tolerance. A larger validation search or a different training objective might change the comparison, but this test set should not be reused as a tuning target to obtain a preferred answer.",
+      "A useful next study would establish a new evaluation protocol before running it. It could use global time cutoffs and item-availability rules, repeat several user splits, and compare an item-neighbor baseline or a model trained directly for ranking. Content could be represented with richer movie information instead of genre labels alone. If the goal becomes variety or discovery, that goal should be measured explicitly with within-list diversity, novelty, or user judgments rather than inferred from catalog coverage.",
+      "For this project, the main lesson is that the baseline and the measurement design deserve as much attention as the model. We can see the least-squares model improve as it receives more information, while still recognizing that it did not win the proposed comparison. The final recommendation is to retain popularity as the accuracy reference under this protocol and treat personalization as a direction that needs stronger evidence and a more explicit discovery objective."
+    ]
+  },
+  {
+    "title": "7-9. Acknowledgments, contributions, and data availability",
+    "subtitle": "How the work can be checked",
+    "paragraphs": [
+      "7. Acknowledgments. This project uses the MovieLens 1M dataset made available by GroupLens. Harper and Konstan [1] are acknowledged as requested in the dataset documentation. The appendix preserves that document as submitted, including its original pagination; statements there about expected results belong to the proposal stage.",
+      "8. Author contributions. I worked on this project solo.",
+      "AI assistance. I chose the movie recommendation topic, wrote the initial proposal, and helped implement the experiment. I wrote pseudocode for comparing the same viewer at 5, 10, and 20 ratings, keeping the movies and targets fixed and saving each viewer’s scores before calculating the averages. Codex helped me turn that logic into Python, research the recommendation methods, run the comparisons, and revise the paper. We also checked why the hybrid and matrix factorization produced identical rankings and traced it back to the zero genre weight selected during validation. I did the final review myself, including checking the sources and code and comparing the results in the paper with the saved experiment outputs.",
+      "Computational workflow. Python scripts read a locally cached MovieLens archive, create the fixed user groups, fit the models, and save CSV and JSON outputs. The notebook calls the same modules and displays the actual tables, plots, and calculations. The experiment environment used Python 3.13.7, NumPy 2.2.6, pandas 2.3.2, SciPy 1.16.1, and Matplotlib 3.10.5. Exact package requirements and commands are provided in the README. No external prediction API is required.",
+      "Assistance and correction record. A review identified that independently tuning the hybrid and factorization would not isolate a genre effect. The matched-model check was added before test scoring. The review also corrected the interpretation of the iteration limit: a decreasing objective was not described as convergence. Provenance checks protect the saved model choices, and an independent calculation reproduced the per-user ranking metrics. These corrections make the method and its claims easier to verify.",
+      "9. Data availability. The official MovieLens 1M download and its terms are linked in reference [9]. Raw data are not redistributed. The repository contains download code, the data checksum, reproducible scripts, an executed notebook, validation choices, per-user evaluation tables, diagnostics, and this report. Learned model files are rebuilt locally from the declared data and settings. The original output tables remain available so a rerun can be compared with the reported results.",
+      "The paper and its reproducibility files are provided together in the final submission package. The private working repository is https://github.com/Aaxhirrr/after-the-credits. The package contains the source, executed notebook, recorded results, and instructions for rebuilding the models; it does not require access to that repository once downloaded."
+    ],
+    "references": [
+      {
+        "text": "Submission files",
+        "links": {
+          "Paper and reproducibility package": "https://drive.google.com/drive/folders/1ku8e35LUTCn-s8C9UXIY_R6kA3-vobXt"
+        }
+      }
+    ]
+  },
+  {
+    "title": "10. References",
+    "subtitle": "Primary sources and data documentation",
+    "references": [
+      {
+        "text": "[1] Harper, F. M., and Konstan, J. A. (2015). The MovieLens Datasets: History and Context. ACM Transactions on Interactive Intelligent Systems, 5(4), Article 19.",
+        "links": {
+          "DOI": "https://doi.org/10.1145/2827872",
+          "Open paper": "https://gwern.net/doc/ai/tabular/2015-harper.pdf"
+        }
+      },
+      {
+        "text": "[2] Koren, Y., Bell, R., and Volinsky, C. (2009). Matrix Factorization Techniques for Recommender Systems. Computer, 42(8), 30-37.",
+        "links": {
+          "DOI": "https://doi.org/10.1109/MC.2009.263",
+          "Open paper": "https://gwern.net/doc/ai/tabular/2009-koren.pdf"
+        }
+      },
+      {
+        "text": "[3] Burke, R. (2002). Hybrid Recommender Systems: Survey and Experiments. User Modeling and User-Adapted Interaction, 12, 331-370.",
+        "links": {
+          "Publisher and DOI": "https://doi.org/10.1023/A:1021240730564"
+        }
+      },
+      {
+        "text": "[4] Krichene, W., and Rendle, S. (2020). On Sampled Metrics for Item Recommendation. Proceedings of KDD 2020, 1748-1757.",
+        "links": {
+          "DOI": "https://doi.org/10.1145/3394486.3403226",
+          "Author paper page": "https://research.google/pubs/on-sampled-metrics-for-item-recommendation/"
+        }
+      },
+      {
+        "text": "[5] Ferrari Dacrema, M., Cremonesi, P., and Jannach, D. (2019). Are We Really Making Much Progress? A Worrying Analysis of Recent Neural Recommendation Approaches. Proceedings of RecSys 2019, 101-109.",
+        "links": {
+          "DOI": "https://doi.org/10.1145/3298689.3347058",
+          "Open manuscript": "https://arxiv.org/abs/1907.06902"
+        }
+      },
+      {
+        "text": "[6] Ji, Y., Sun, A., Zhang, J., and Li, C. (2023). A Critical Study on Data Leakage in Recommender System Offline Evaluation. ACM Transactions on Information Systems, 41(3), Article 75, 1-27.",
+        "links": {
+          "DOI": "https://doi.org/10.1145/3569930",
+          "Open manuscript": "https://arxiv.org/abs/2010.11060"
+        }
+      },
+      {
+        "text": "[7] Abdollahpouri, H., Mansoury, M., Burke, R., and Mobasher, B. (2020). The Connection Between Popularity Bias, Calibration, and Fairness in Recommendation. RecSys 2020, Late Breaking Results.",
+        "links": {
+          "DOI": "https://doi.org/10.1145/3383313.3418487",
+          "Open manuscript": "https://arxiv.org/abs/2008.09273"
+        }
+      },
+      {
+        "text": "[8] Gusak, D., Volodkevich, A., Klenitskiy, A., Vasilev, A., and Frolov, E. (2025). Time to Split: Exploring Data Splitting Strategies for Offline Evaluation of Sequential Recommenders. Proceedings of RecSys 2025, 874-883.",
+        "links": {
+          "DOI": "https://doi.org/10.1145/3705328.3748164",
+          "Open manuscript": "https://arxiv.org/abs/2507.16289"
+        }
+      },
+      {
+        "text": "[9] GroupLens Research. MovieLens 1M Dataset and README. Fixed release, accessed November 22, 2026.",
+        "links": {
+          "Dataset page": "https://grouplens.org/datasets/movielens/1m/",
+          "README and terms": "https://files.grouplens.org/datasets/movielens/ml-1m-README.txt"
+        }
+      }
+    ],
+    "after": [
+      "Appendix: the next two pages reproduce the submitted project plan unchanged. Its original disclosure remains part of that document. The final experiment, results, and conclusions are reported in the preceding sections."
+    ]
+  }
+]

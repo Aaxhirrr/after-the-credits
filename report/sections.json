@@ -1,0 +1,162 @@
+[
+  {
+    "title": "1. Introduction",
+    "subtitle": "A small history can still say something",
+    "paragraphs": [
+      "I consider myself a cinemaholic. I have watched thousands of movies, have an AMC Stubs A-List subscription, and usually watch three or four movies each week. Math and movies are two things I love, so the mathematics behind a recommendation is a natural place for me to bring them together. A useful recommendation should tell us more than which film is already popular. It should make some use of what a particular person enjoys.",
+      "That becomes difficult when the service has only a few ratings from someone. Five ratings may reveal a strong preference, or they may be a fairly accidental collection of films. A genre profile can be formed immediately, but broad labels such as drama and comedy leave out much of what makes movies different. A collaborative model can learn richer patterns from other viewers, although estimating a new viewer's preferences from little information is uncertain. Combining the two sounds reasonable. Whether it actually improves the top ten is an empirical question.",
+      "This project asks how recommendation quality changes when we reveal 5, 10, or 20 ratings from the same person. Four methods are compared: a popularity baseline, a genre-based cosine model, regularized matrix factorization, and a weighted blend of genre and collaborative rankings. MovieLens 1M supplies the ratings and movie genres. The evaluation uses separate background, validation, and test users, and ranks every eligible movie rather than a small random sample of alternatives.",
+      "The contribution is a controlled comparison of established methods, not a new recommendation algorithm. The same test users, held-out targets, and candidate movies are kept across the three history sizes. That makes the change in available rating information easier to interpret. The study also separates a comparison of independently tuned systems from a smaller comparison that holds the collaborative model fixed while adding the genre blend.",
+      "The results are reported even when they do not favor the more complicated model. A useful outcome here is an honest answer about when personalization helps, where it falls short, and how much confidence the evidence deserves. The notebook, model code, validation grid, per-user metrics, and figures accompany the paper so that the numerical claims can be checked directly."
+    ]
+  },
+  {
+    "title": "1. Introduction",
+    "subtitle": "Questions, hypotheses, and a workable scope",
+    "paragraphs": [
+      "The main objective is to compare the amount of useful personalization available from a short rating history. The primary outcome is mean normalized discounted cumulative gain at ten, or NDCG@10. It rewards a recommendation list for placing held-out liked movies near the top. Recall@10 provides a second view of how many known liked movies the list recovers. Catalog coverage shows how widely recommendations spread across the available movie collection.",
+      "The submitted proposal set two hypotheses. H1 is that the tuned hybrid will have higher mean NDCG@10 than tuned matrix factorization when only five ratings are available. H2 is that matrix factorization will outperform popularity when twenty ratings are available. These are directional expectations, not conditions that the experiment must somehow make true. A negative result would still answer the research question.",
+      "There is an important distinction inside H1. The hybrid and the standalone factorization system each choose their own model settings on validation users. Their comparison therefore asks which complete pipeline works better. It does not, by itself, isolate the effect of genres. A supplementary comparison uses the factor model selected for the hybrid and compares its recommendations before and after blending in genres. That comparison was added during code review, before the test users were scored.",
+      "The task is top-ten ranking, rather than predicting every star rating accurately. Matrix factorization is fitted with a squared-error objective because the data contain explicit ratings and the least-squares mathematics are accessible. Its hyperparameters are then selected using the ranking metric that matches the project question. Training error and ranking quality are related but different quantities; a lower squared error is not automatically a better top-ten list.",
+      "The study is deliberately manageable on an ordinary computer. It uses one established dataset, four methods, a modest validation grid, and no paid APIs. Python makes the numerical operations visible through NumPy, SciPy, and pandas. The notebook provides a readable entry point, while short Python modules hold the shared data, model, and evaluation logic.",
+      "The term limited history refers to information revealed to the model. The evaluated people are established MovieLens users with enough recorded ratings to form both a profile and a meaningful held-out set. This is not a sample of people who have only ever watched or rated five movies. It also does not cover new movies absent from background training. Keeping those boundaries explicit matters more than giving the project a broader label than its data can support."
+    ]
+  },
+  {
+    "title": "2. Related work",
+    "subtitle": "Why these four methods belong in the comparison",
+    "paragraphs": [
+      "Harper and Konstan [1] describe MovieLens as a long-running research platform and explain the context behind its released datasets. This matters because a benchmark is more than a matrix of numbers. Ratings come from users who chose to participate and chose which movies to rate. MovieLens makes the experiment repeatable, but its observed ratings should not be treated as a complete record of everyone's preferences. The fixed 1M release provides a practical scale for inspecting those issues while still running full-catalog comparisons.",
+      "Koren, Bell, and Volinsky [2] explain matrix factorization as a way to represent users and items with compact vectors. A dot product connects the two representations, while user and item biases account for systematic differences in rating levels. Their discussion motivates the central mathematical model here: fit observed ratings with a regularized squared-error objective, then use learned movie factors to estimate a new user's vector. The vectors need not correspond to named genres. They can capture combinations of preferences that arise from rating patterns.",
+      "The present implementation is intentionally narrower than the models discussed in that article. It uses explicit ratings, a fixed global mean, biases, and low-rank factors. It does not add time-dependent effects, implicit viewing behavior, or a large ensemble. The article provides a foundation for the model class, not a guarantee about this implementation's top-ten ranking performance. Its Netflix-related results cannot be transferred numerically to a MovieLens study with different users, targets, and metrics.",
+      "Burke [3] organizes hybrid recommenders according to how they combine information sources. The reason for trying a hybrid is that one signal may fill gaps left by another. A genre profile can be constructed directly from a few rated movies, while collaborative factors depend on patterns learned across viewers. Our weighted combination follows that broad idea, but Burke's experimental system combines knowledge-based and collaborative information in a restaurant setting. It does not establish that a genre blend must improve a movie recommendation list.",
+      "A popularity list is also a serious comparison, even though it does not personalize. It uses evidence from many background users and often places familiar, widely appreciated films near the top. A short personal profile may be too noisy to improve on that information. The genre-only method supplies a different baseline: it uses the current person's ratings, but only a small set of broad movie attributes. Together, the two baselines help distinguish the value of personalization from the value of a more flexible representation.",
+      "The practical gap addressed here is specific. These sources motivate the component methods, but they do not settle how our four implementations compare when the same eligible users reveal exactly 5, 10, and 20 ratings under one fixed evaluation protocol. The project is an empirical study of that question, rather than a claim that hybrid or sparse-profile recommendation is unexplored."
+    ]
+  },
+  {
+    "title": "2. Related work",
+    "subtitle": "The evaluation can change the answer",
+    "paragraphs": [
+      "Krichene and Rendle [4] show why ranking against sampled candidate items can be misleading. A model's measured performance, and even the ordering of methods, may differ from evaluation against the full item collection. Since MovieLens 1M has only a few thousand movies, this project can rank every eligible candidate. That removes candidate-sampling variability. It does not remove the other limits of offline ratings, especially the fact that most user-movie pairs have no observed judgment.",
+      "Ferrari Dacrema, Cremonesi, and Jannach [5] examined the reproducibility and comparative performance of several neural recommendation approaches. Their findings support a basic discipline: give simpler methods a fair comparison, document tuning, and preserve evidence of what actually ran. Their study does not imply that simpler models always win. It motivates the modest and transparent grid used here, rather than adding a large model mainly because it appears more sophisticated.",
+      "Ji and colleagues [6] identify a separate issue: a split can leak future information when it ignores the global timeline. Separating users does not by itself solve that problem. Our background model uses all available ratings from its assigned users, some of which may occur after an evaluation user's profile. The experiment therefore measures a controlled restriction of user information, not the performance of a service at a historical date. A truly chronological test would require a different training and item-availability policy.",
+      "Abdollahpouri and colleagues [7] connect popularity bias with how recommendations match different users' interests. Their work gives a reason to look beyond one average accuracy measure. Here, catalog coverage describes whether a method repeatedly recommends a narrow collection or reaches more movies overall. It is a limited diagnostic. Higher coverage alone cannot establish fairness, better calibration to an individual's preferences, or greater variety within each person's list.",
+      "Recent work by Gusak and colleagues [8] also studies how split construction affects offline recommendation evaluation. Their setting is sequential recommendation, which differs from the static top-ten task in this paper. The useful connection is methodological: the meaning of a result depends on how profiles, targets, and candidate items are constructed. Their reported metric values are not a numerical benchmark for this experiment.",
+      "Taken together, the literature suggests that a convincing small project should explain both its model and its measurement choices. This study uses full candidates, disjoint user groups, validation-only selection, a fixed profile pool, saved outputs, and a matched-model check. It also records what remains unresolved: global time, exposure, selection of active users, and variation across data splits. The comparison is strongest when interpreted within those boundaries."
+    ]
+  },
+  {
+    "title": "3. Proposed methodology",
+    "subtitle": "Data and representations",
+    "paragraphs": [
+      "MovieLens 1M contains 1,000,209 whole-star ratings from 6,040 users. The official release describes users who joined MovieLens in 2000 and records at least twenty ratings per user [9]. A rating record contains a user ID, movie ID, a rating from one to five, and a Unix timestamp. Movie metadata supplies the title and a set of genre labels. IDs are identifiers, not continuous numerical features.",
+      "The loader checks the expected row and user counts, missing values, rating range, and duplicate user-movie pairs. Movie metadata are aligned by movie ID rather than by their row positions. Only movies with at least one rating from a background-training user enter the model catalog. That ensures every evaluated movie has a collaborative representation learned without using evaluation-user ratings.",
+      "A movie's genre vector has one component for each genre present in the background catalog. A component is one when the movie carries that label and zero otherwise. Multiple labels are allowed. A genre vector does not encode plot, actors, director, language, or visual style. This is useful for a small interpretable baseline, but two very different films can receive identical vectors.",
+      "No demographic features are used. The original release includes user metadata, but the project question concerns the information in movie ratings and genres. Restricting the inputs also makes the comparison easier to reproduce and explain. The model does not infer sensitive personal characteristics or make claims about demographic groups.",
+      "The raw archive is downloaded from GroupLens and identified with a SHA-256 checksum. It is cached locally and excluded from Git. The release's terms require acknowledgment and restrict redistribution [9], so the repository supplies the official source and download code rather than another copy of the dataset. Derived experiment tables and plots are saved alongside the code.",
+      "This is an older benchmark, not a current catalog. It is suitable for testing the mathematical comparison under controlled conditions. It cannot directly answer what a present-day streaming service should recommend, and it cannot evaluate films released after the collection period."
+    ],
+    "table": "dataset"
+  },
+  {
+    "title": "3. Proposed methodology",
+    "subtitle": "Popularity and the genre model",
+    "paragraphs": [
+      "For popularity, each movie receives the number of background-training ratings that are four or five stars. The highest count ranks first. A count is used instead of an average rating because a film with a single five-star rating should not automatically outrank one liked by many people. This choice rewards positive exposure and therefore favors widely rated movies. It is a deliberately simple and reproducible baseline.",
+      "The genre model begins with a person's revealed ratings. Each rated movie contributes its binary genre vector, multiplied by the rating minus three. Four- and five-star movies contribute positively, one- and two-star movies negatively, and three-star movies contribute zero. The resulting vector summarizes the direction of the person's expressed genre preferences. Subtracting three is a fixed neutral point, not an estimate of that user's average rating.",
+      "For example, a five-star action movie adds two to the action component, while a two-star comedy subtracts one from the comedy component. A movie with several genres contributes to each of them. This can overemphasize broadly labeled films, but it keeps the construction transparent. The same rule is used at all three budgets, without adjusting it after looking at test results.",
+      "A candidate is scored by cosine similarity between its genre vector and the user profile. Dividing by both vector lengths makes the score depend on direction rather than the overall size of the profile. Scores can be negative because the profile contains negative preferences. A candidate pointing toward preferred genres ranks above one pointing toward disliked genres, subject to the limitations of the labels.",
+      "If the profile vector has zero length, cosine similarity is undefined. That can happen when all revealed ratings are three stars or when positive and negative contributions cancel. The implementation then falls back to popularity. This is a defined behavior for an otherwise ambiguous case, not an extra learned model.",
+      "The genre method has no fitted parameters selected from the test users. It is useful precisely because we can inspect why it ranks a movie highly. It is also coarse. Many candidates share the same labels and score, so ties are broken by movie ID for reproducibility. That arbitrary tie order is a limitation of a sparse content representation, not evidence that one tied movie is actually better."
+    ],
+    "equations": ["popularity(i) = sum over background ratings of 1[r_ui >= 4]", "z_u = sum over revealed movies j of (r_uj - 3) g_j", "genre_score(u, i) = (z_u dot g_i) / (||z_u|| ||g_i||)"]
+  },
+  {
+    "title": "3. Proposed methodology",
+    "subtitle": "Matrix factorization and regularized least squares",
+    "paragraphs": [
+      "Matrix factorization represents a user and a movie with short vectors. The predicted rating combines the global background mean, a user bias, a movie bias, and the dot product of those vectors. The user bias allows a generous or strict rating style. The movie bias captures a movie's general rating level. The dot product supplies the part specific to the user-movie pairing [2].",
+      "The fitted objective adds squared prediction errors over observed background ratings and a penalty on the squared lengths of the factors and biases. Missing ratings do not appear as zero-valued observations. Treating them as zeros would incorrectly tell the model that unobserved movies received ratings below the one-star minimum. The regularization parameter controls how strongly the fitted values are discouraged from becoming large.",
+      "The optimization alternates between users and movies. With movie factors and biases fixed, each user's factors and bias form a ridge-regression problem. With user parameters fixed, each movie has the corresponding ridge problem. An intercept column of ones lets the bias be estimated in the same solve. In this implementation the bias is regularized too, and the global mean is held at the background sample mean.",
+      "For a design matrix X, target vector y, and positive regularization strength, the update solves (X transpose X + lambda I) theta = X transpose y. The added diagonal makes the system nonsingular even when a short profile provides fewer ratings than the number of parameters. NumPy solves the linear system directly; the code does not explicitly form a matrix inverse.",
+      "Each alternating update minimizes a convex block of the overall objective. The joint factorization problem is still nonconvex, so a decreasing objective is not a proof of a global optimum. Initialization uses a fixed random seed. Every objective value is saved, and the implementation raises an error if an update increases the objective beyond numerical tolerance.",
+      "The validation grid considers 10, 20, or 40 factors and regularization strengths of 0.1, 1, or 10. Each fit receives at most twenty alternating iterations and may stop earlier if the relative objective improvement falls below 0.0001. This is an iteration budget, not a claim that every fit has converged. The diagnostic plot makes the remaining movement visible."
+    ],
+    "equations": ["r_hat_ui = mu + b_u + c_i + p_u dot q_i", "L = sum_(u,i in observed) (r_ui - r_hat_ui)^2", "    + lambda (sum_u (||p_u||^2 + b_u^2) + sum_i (||q_i||^2 + c_i^2))", "theta = solve(X^T X + lambda I, X^T y)"]
+  },
+  {
+    "title": "3. Proposed methodology",
+    "subtitle": "Fitting a short profile and combining the scores",
+    "paragraphs": [
+      "An evaluation user was not part of background model fitting. To score that user, the learned movie vectors and biases remain fixed. A small ridge solve estimates the user's bias and vector from only the revealed ratings. The targets subtract the fixed global mean and the corresponding movie bias. This is sometimes called folding in a user. It gives us a direct way to ask how much five ratings can tell a model whose movie representations were learned elsewhere.",
+      "The same regularization strength used for a fitted factor model is used for this user estimate. With twenty factors and only five ratings, regularization matters because the observations alone cannot determine all coordinates. The estimate is allowed to stay close to zero when the data are insufficient. Predicted scores are not clipped to the one-to-five scale because they are used to order candidates, not presented as calibrated star predictions.",
+      "The hybrid combines genre and factorization after converting each score vector into percentile ranks within the eligible candidate set. This avoids directly averaging a cosine score with a predicted rating on a different numerical scale. Tied values receive their average rank. Higher percentiles indicate better positions within that model's ranking.",
+      "The collaborative percentile receives weight alpha and the genre percentile receives one minus alpha. Alpha equal to one reproduces the collaborative ranking, while alpha equal to zero reproduces the genre ranking. Intermediate values allow the two signals to change the order together. These endpoints are checked in the unit tests, including the deterministic rule for ties.",
+      "Weights of 0, 0.25, 0.5, 0.75, and 1 are considered on validation users. The hybrid also selects a factor model from the same factor-count and regularization grid. Selection is separate for each history budget, because a model suitable for five ratings need not be best with twenty. A stable ordering resolves exact validation ties without consulting test performance.",
+      "Percentile blending is easy to reproduce, but it has a tradeoff. It keeps ordering information and discards score distances. Two nearly tied movies can receive different ranks, while a large raw-score advantage is compressed. The model should therefore be understood as a ranking combination, not an estimate of the probability that a viewer will like a film. The separate genre, factorization, and hybrid results show whether that combination is useful in this setting."
+    ],
+    "equations": ["X_new = [1, q_i] for the revealed movie IDs", "y_new = r_ui - mu - c_i", "hybrid_score = alpha * percentile(CF) + (1 - alpha) * percentile(genre)"],
+    "end_heading": "AI-assisted workflow",
+    "end_paragraph": "I used Codex to help design, implement, and check the experiment. These examples show the kinds of prompts and follow-up questions that opened each of the four phases. They cover part of a longer conversation. I reconstructed the wording from my directions and the project decisions."
+  },
+  {
+    "title": "AI-assisted workflow",
+    "phases": [
+      {
+        "heading": "1. Initial research",
+        "prompt": "i came across movielens while looking into movie recommendation datasets. is there a way we can use it to study what happens when someone has only rated a few movies? i’m curious how many ratings it takes before a personal recommendation is more useful than a list of popular movies.",
+        "follow_up": "how would we tell whether the recommendations were good? say we show the model five ratings from one viewer. could we hold back other movies they rated highly and check how close those movies get to the top of the list?",
+        "discussion": "That gave me a question I could answer with the data. MovieLens records ratings, so I could check where each method ranked movies a viewer had already told us they liked. I chose a top-ten list because the order matters here. Putting a favorite second is more useful to the viewer than putting it ninth, even though both count as a hit."
+      },
+      {
+        "heading": "2. Discussing the plan and correcting the scope",
+        "prompt": "before we build anything, walk me through what each method would do for the same viewer. if we already have a popularity ranking, what does a genre profile add? what can matrix factorization pick up that genre labels might miss? then explain what we’d learn by combining the two.",
+        "follow_up": "back up a step. i asked for a plan and you’ve already started implementing it. undo that work and show me the comparison first. when we go from five ratings to ten or twenty, what exactly changes for the viewer, and what stays fixed?",
+        "discussion": "I corrected Codex here because I wanted to review the design before committing to the code. The question about what stays fixed turned out to matter. If the model gets more ratings and a different set of movies to rank, a higher score is hard to interpret. The plan kept the candidate movies and held-out targets fixed for each viewer across all three history sizes."
+      }
+    ]
+  },
+  {
+    "title": "AI-assisted workflow",
+    "phases": [
+      {
+        "heading": "3. Directing implementation",
+        "prompt": "use the reviewed plan and build it in the private repo. check the image i added of my pseudocode. the idea is to start with one test viewer. fix the movies we’ll rank and the liked movies we’ll score against. then go through 5, 10, and 20 ratings, run all four methods at each step, and save that viewer’s scores before averaging anything.",
+        "follow_up": "can i trace a number in the final table back to the viewers who contributed to it? also check the popularity row. that method never uses the viewer’s ratings, so if its score changes between five and twenty, i want to know why.",
+        "discussion": "Codex implemented the four methods and saved the per-viewer results alongside the summary tables. The popularity check gave me a simple way to inspect the implementation. Its ranking score stayed the same at all three history sizes, as expected. Matrix factorization’s score rose as it saw more ratings, so the two methods behaved differently for a reason we could trace back to their inputs."
+      },
+      {
+        "heading": "4. Reviewing the work before my own review",
+        "prompt": "review the experiment yourself before handing it back to me for a human review. check whether any test ratings influenced model selection, work through a small ranking example by hand, and compare the numbers in the paper with the saved results. flag any conclusion that goes further than the experiment supports.",
+        "follow_up": "the hybrid and matrix factorization have the same scores. can you trace that back to the settings selected on validation? if we want to say what genres contributed, can we compare the hybrid with the exact same fitted model and change only the genre weight?",
+        "discussion": "The review led to that extra comparison before test scoring. Validation had selected a genre weight of zero, so the hybrid produced the same ranking as its matrix factorization component. That gave me a specific claim to check in my own review. The evidence supports saying that this genre blend added no benefit under our setup. A different way of representing genres would be a separate experiment."
+      }
+    ]
+  },
+  {
+    "title": "4. Experiment setups and result discussion",
+    "subtitle": "A fixed split and a fixed set of choices",
+    "paragraphs": [
+      "The user IDs are sorted, permuted with random seed 422, and divided into background training, validation, and final test groups in a 70/15/15 ratio. A person appears in exactly one group. Background ratings determine the movie catalog, popularity counts, rating mean, and factor models. Validation users select model settings. Test users are scored only after those selections and the corresponding model hashes have been saved.",
+      "Within an evaluation user's ratings, only movies in the background catalog are retained. The user must have at least thirty such ratings. Ratings are sorted by timestamp, with movie ID resolving equal timestamps. The first twenty movies form a profile pool, and later ratings form the held-out set. At least one held-out rating must be four or five stars so that recall and normalized gain have a positive denominator.",
+      "At a budget of five, the model sees the first five ratings in the pool; at ten it sees the first ten; at twenty it sees all twenty. All twenty pool movies are excluded from candidates at every budget. This choice keeps the candidate set and held-out positives identical as we reveal more ratings. It does assume knowledge of pool membership beyond the revealed ratings, so it is a controlled comparison rather than a literal five-rating deployment interface.",
+      "The held-out positives are the later four- and five-star ratings. Other candidate movies remain in the ranked catalog, including movies the user never rated. These unjudged movies count as non-hits in the offline metric. They are not interpreted as known dislikes. This distinction is unavoidable when a sparse rating dataset is used to assess recommendations without asking users to judge every candidate.",
+      "The validation grid is completed before final test scoring. The saved choices contain the code fingerprint, dataset checksum, software versions, seed, iteration budget, and model-file hashes. The test stage rejects changed settings or mismatched code. A completed output directory cannot be reused for a new validation search, which helps keep later experiments from silently replacing the original selection process."
+    ],
+    "table": "cohort"
+  },
+  {
+    "title": "4. Experiment setups and result discussion",
+    "subtitle": "What the metrics mean",
+    "paragraphs": [
+      "For a user's ranked list, relevance is one when the recommended movie appears among that user's held-out positive ratings and zero otherwise. Discounted cumulative gain at ten adds those relevance values with weights 1/log2(rank + 1). A hit at rank one therefore contributes more than a hit near the bottom. NDCG divides by the gain of an ideal list containing as many known positives as possible, up to ten.",
+      "Recall@10 is the number of retrieved held-out positives divided by the user's total number of held-out positives. It answers a different question from NDCG. A user with hundreds of held-out liked movies cannot obtain high recall from a list of only ten, even if every recommendation is relevant. Reporting both metrics makes that scale issue visible. Each user contributes equally to the reported mean; users with many ratings do not receive extra weight.",
+      "Catalog coverage is the number of distinct movies recommended to at least one evaluated user divided by the number of movies in the background catalog. It is an aggregate measure across users. A method can have high coverage but weak ranking accuracy, or strong accuracy while repeatedly recommending a small group of films. Neither outcome alone tells us how varied each individual list feels.",
+      "Uncertainty for the planned contrasts is estimated with a paired bootstrap over users. Each resample draws user rows with replacement and averages the within-user NDCG difference between the two methods. Pairing matters because the same person is evaluated by both systems. The 2.5th and 97.5th percentiles of 1,000 resampled mean differences form the reported interval.",
+      "These intervals are conditional on the selected user split, fitted factors, and validation choices. They do not account for retraining on many new background samples or choosing a different data split. They are also unadjusted for the two proposal contrasts and the supplementary matched-model contrast. They describe the stability of the observed comparisons across these test users; they are not a general guarantee about all movie audiences.",
+      "The metrics were checked against small examples before the full experiment. Additional checks cover disjoint users, profile-target separation, candidate exclusions, deterministic tie handling, model save/load behavior, and nonincreasing optimization objectives. Those checks make implementation errors less likely, while the study limitations address a different issue: whether the experiment answers the real-world question one might want to ask."
+    ],
+    "equations": ["DCG@10 = sum_(j=1..10) relevance_j / log2(j + 1)", "NDCG@10 = DCG@10 / ideal_DCG@10", "Recall@10 = retrieved held-out positives / all held-out positives"]
+  }
+]

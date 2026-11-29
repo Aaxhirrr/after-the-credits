@@ -1,0 +1,71 @@
+{
+  "matched_backbone_ablation": {
+    "backbone": "The validation-selected hybrid factor model at each budget.",
+    "budgets": [
+      5,
+      10,
+      20
+    ],
+    "comparison": "Selected hybrid weight versus the same factor model without genre scores.",
+    "paired_interval_budget": 5
+  },
+  "model_sha256": {
+    "factors_10_regularization_0.1.npz": "415f973e380e000a6eee960d12047b53c86d507565839809a243a50b0194843c",
+    "factors_10_regularization_1.npz": "f4260ad604128866972675c718a2543654d92ef9d2791244bad78f6c1b6a1c66",
+    "factors_10_regularization_10.npz": "37c3e19b15cde9e5b86d072bf0b5fc7b1be021fabd2286b9c51e7a813015c2a7",
+    "factors_20_regularization_0.1.npz": "14a492ede33309f0fc6cb0ced81c1b83617df21ee98ab4d4f4eac07d17a1fdca",
+    "factors_20_regularization_1.npz": "658573d282161ba1a866aff5adacba4114dff25b285437a704d993e7231e7737",
+    "factors_20_regularization_10.npz": "6bf01e9a7ae934d0a201b6607a59dc3f58a3ad16f4969e4840c64a385c48cf6e",
+    "factors_40_regularization_0.1.npz": "49c90b5ef8c5366167f1ec5e1daf8bae9c383958018927f3187ac2ef014e43c5",
+    "factors_40_regularization_1.npz": "eb99b773311d72d6c8930b7541897f745bb6d0993c7c3953743c798bbc6806ce",
+    "factors_40_regularization_10.npz": "526d3b7082d30dbf6543cd55a230d1dfcb5e48b07bf2a847655e469c56b78458"
+  },
+  "selected": {
+    "10": {
+      "factorization": {
+        "model": "factors_40_regularization_10",
+        "validation_ndcg10": 0.24583338375294947,
+        "weight": null
+      },
+      "hybrid": {
+        "model": "factors_40_regularization_10",
+        "validation_ndcg10": 0.24583338375294947,
+        "weight": 1.0
+      }
+    },
+    "20": {
+      "factorization": {
+        "model": "factors_40_regularization_10",
+        "validation_ndcg10": 0.2693296423610244,
+        "weight": null
+      },
+      "hybrid": {
+        "model": "factors_40_regularization_10",
+        "validation_ndcg10": 0.2693296423610244,
+        "weight": 1.0
+      }
+    },
+    "5": {
+      "factorization": {
+        "model": "factors_40_regularization_10",
+        "validation_ndcg10": 0.22897763911988253,
+        "weight": null
+      },
+      "hybrid": {
+        "model": "factors_40_regularization_10",
+        "validation_ndcg10": 0.22897763911988253,
+        "weight": 1.0
+      }
+    }
+  },
+  "signature": {
+    "code_sha256": "083f434801e3e73093870ccd84bf0192bc9ff4b954b54b3378e9854f8c0180a9",
+    "data_sha256": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
+    "epochs": 20,
+    "numpy": "2.2.6",
+    "pandas": "2.3.2",
+    "python": "3.13.7",
+    "scipy": "1.16.1",
+    "seed": 422
+  }
+}

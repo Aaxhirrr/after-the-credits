@@ -1,0 +1,9 @@
+{
+  "ratings": 1000209,
+  "sha256": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
+  "source": "MovieLens 1M",
+  "training_catalog": 3672,
+  "training_ratings": 716227,
+  "training_users": 4228,
+  "users": 6040
+}

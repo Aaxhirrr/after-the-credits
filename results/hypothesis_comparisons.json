@@ -1,0 +1,17 @@
+{
+  "factorization_minus_popularity_at_20": {
+    "ci95_high": -0.06009168564347757,
+    "ci95_low": -0.09081473420155796,
+    "mean_difference": -0.07527495632295045,
+    "resamples": 1000,
+    "users": 793
+  },
+  "hybrid_minus_factorization_at_5": {
+    "ci95_high": 0.0,
+    "ci95_low": 0.0,
+    "mean_difference": 0.0,
+    "resamples": 1000,
+    "users": 793
+  },
+  "interval_scope": "Paired users, conditional on this split and the fitted models; no correction for two comparisons."
+}

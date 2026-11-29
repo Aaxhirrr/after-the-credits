@@ -1,0 +1,4 @@
+comparison,users,wins,ties,losses,mean_difference,median_difference,win_fraction
+"H1: hybrid minus factorization, 5 ratings",793,0,793,0,0.0,0.0,0.0
+"H2: factorization minus popularity, 20 ratings",793,222,131,440,-0.07527495632295045,-0.04454736137484558,0.27994955863808324
+"Matched model: hybrid minus factorization, 5 ratings",793,0,793,0,0.0,0.0,0.0
