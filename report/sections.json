@@ -96,7 +96,8 @@
       "Weights of 0, 0.25, 0.5, 0.75, and 1 are considered on validation users. The hybrid also selects a factor model from the same factor-count and regularization grid. Selection is separate for each history budget, because a model suitable for five ratings need not be best with twenty. A stable ordering resolves exact validation ties without consulting test performance.",
       "Percentile blending is easy to reproduce, but it has a tradeoff. It keeps ordering information and discards score distances. Two nearly tied movies can receive different ranks, while a large raw-score advantage is compressed. The model should therefore be understood as a ranking combination, not an estimate of the probability that a viewer will like a film. The separate genre, factorization, and hybrid results show whether that combination is useful in this setting."
     ],
-    "equations": ["X_new = [1, q_i] for the revealed movie IDs", "y_new = r_ui - mu - c_i", "hybrid_score = alpha * percentile(CF) + (1 - alpha) * percentile(genre)"]
+    "equations": ["X_new = [1, q_i] for the revealed movie IDs", "y_new = r_ui - mu - c_i", "hybrid_score = alpha * percentile(CF) + (1 - alpha) * percentile(genre)"],
+    "end_heading": "AI-assisted workflow"
   },
   {
     "title": "4. Experiment setups and result discussion",

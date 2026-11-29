@@ -161,6 +161,8 @@ def main():
             story.append(Paragraph(label + '<br/>' + links, styles['ref']))
         for text in page.get('after', []):
             story.append(para(text))
+        if 'end_heading' in page:
+            story.extend([Spacer(1, 8), para(page['end_heading'], 'section')])
     body = WORK / 'body.pdf'
     document = SimpleDocTemplate(str(body), pagesize=(612, 792), rightMargin=60, leftMargin=60,
                                  topMargin=54, bottomMargin=48, title='After the credits',
