@@ -163,6 +163,12 @@ def main():
             story.append(para(text))
         if 'end_heading' in page:
             story.extend([Spacer(1, 8), para(page['end_heading'], 'section')])
+            story.append(para(page['end_paragraph']))
+        for phase in page.get('phases', []):
+            story.extend([para(phase['heading'], 'sub'),
+                          para('prompt: ' + phase['prompt']),
+                          para('follow-up: ' + phase['follow_up']),
+                          para(phase['discussion']), Spacer(1, 6)])
     body = WORK / 'body.pdf'
     document = SimpleDocTemplate(str(body), pagesize=(612, 792), rightMargin=60, leftMargin=60,
                                  topMargin=54, bottomMargin=48, title='After the credits',

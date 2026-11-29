@@ -97,7 +97,42 @@
       "Percentile blending is easy to reproduce, but it has a tradeoff. It keeps ordering information and discards score distances. Two nearly tied movies can receive different ranks, while a large raw-score advantage is compressed. The model should therefore be understood as a ranking combination, not an estimate of the probability that a viewer will like a film. The separate genre, factorization, and hybrid results show whether that combination is useful in this setting."
     ],
     "equations": ["X_new = [1, q_i] for the revealed movie IDs", "y_new = r_ui - mu - c_i", "hybrid_score = alpha * percentile(CF) + (1 - alpha) * percentile(genre)"],
-    "end_heading": "AI-assisted workflow"
+    "end_heading": "AI-assisted workflow",
+    "end_paragraph": "I used Codex to help design, implement, and check the experiment. These examples show the kinds of prompts and follow-up questions that opened each of the four phases. They cover part of a longer conversation. I reconstructed the wording from my directions and the project decisions."
+  },
+  {
+    "title": "AI-assisted workflow",
+    "phases": [
+      {
+        "heading": "1. Initial research",
+        "prompt": "i came across movielens while looking into movie recommendation datasets. is there a way we can use it to study what happens when someone has only rated a few movies? i’m curious how many ratings it takes before a personal recommendation is more useful than a list of popular movies.",
+        "follow_up": "how would we tell whether the recommendations were good? say we show the model five ratings from one viewer. could we hold back other movies they rated highly and check how close those movies get to the top of the list?",
+        "discussion": "That gave me a question I could answer with the data. MovieLens records ratings, so I could check where each method ranked movies a viewer had already told us they liked. I chose a top-ten list because the order matters here. Putting a favorite second is more useful to the viewer than putting it ninth, even though both count as a hit."
+      },
+      {
+        "heading": "2. Discussing the plan and correcting the scope",
+        "prompt": "before we build anything, walk me through what each method would do for the same viewer. if we already have a popularity ranking, what does a genre profile add? what can matrix factorization pick up that genre labels might miss? then explain what we’d learn by combining the two.",
+        "follow_up": "back up a step. i asked for a plan and you’ve already started implementing it. undo that work and show me the comparison first. when we go from five ratings to ten or twenty, what exactly changes for the viewer, and what stays fixed?",
+        "discussion": "I corrected Codex here because I wanted to review the design before committing to the code. The question about what stays fixed turned out to matter. If the model gets more ratings and a different set of movies to rank, a higher score is hard to interpret. The plan kept the candidate movies and held-out targets fixed for each viewer across all three history sizes."
+      }
+    ]
+  },
+  {
+    "title": "AI-assisted workflow",
+    "phases": [
+      {
+        "heading": "3. Directing implementation",
+        "prompt": "use the reviewed plan and build it in the private repo. check the image i added of my pseudocode. the idea is to start with one test viewer. fix the movies we’ll rank and the liked movies we’ll score against. then go through 5, 10, and 20 ratings, run all four methods at each step, and save that viewer’s scores before averaging anything.",
+        "follow_up": "can i trace a number in the final table back to the viewers who contributed to it? also check the popularity row. that method never uses the viewer’s ratings, so if its score changes between five and twenty, i want to know why.",
+        "discussion": "Codex implemented the four methods and saved the per-viewer results alongside the summary tables. The popularity check gave me a simple way to inspect the implementation. Its ranking score stayed the same at all three history sizes, as expected. Matrix factorization’s score rose as it saw more ratings, so the two methods behaved differently for a reason we could trace back to their inputs."
+      },
+      {
+        "heading": "4. Reviewing the work before my own review",
+        "prompt": "review the experiment yourself before handing it back to me for a human review. check whether any test ratings influenced model selection, work through a small ranking example by hand, and compare the numbers in the paper with the saved results. flag any conclusion that goes further than the experiment supports.",
+        "follow_up": "the hybrid and matrix factorization have the same scores. can you trace that back to the settings selected on validation? if we want to say what genres contributed, can we compare the hybrid with the exact same fitted model and change only the genre weight?",
+        "discussion": "The review led to that extra comparison before test scoring. Validation had selected a genre weight of zero, so the hybrid produced the same ranking as its matrix factorization component. That gave me a specific claim to check in my own review. The evidence supports saying that this genre blend added no benefit under our setup. A different way of representing genres would be a separate experiment."
+      }
+    ]
   },
   {
     "title": "4. Experiment setups and result discussion",
