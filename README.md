@@ -74,7 +74,7 @@ This simulates limited information about established users. It does not model on
 | `prompts/` | Assistance and correction record |
 | `proposal/` | Submitted plan preserved unchanged |
 
-The final PDF has twenty pages of analysis and references, followed by the two-page original proposal. Its disclosure is carried forward unchanged. The appendix's expected-results discussion belongs to the proposal stage.
+The final PDF has 22 pages, including the workflow discussion and references, followed by the two-page original proposal. Its disclosure is carried forward unchanged. The appendix's expected-results discussion belongs to the proposal stage.
 
 To rebuild the paper, install `requirements-report.txt` and run `python scripts/build_report.py`. The source text discusses the recorded experiment and needs review before using different results. Rebuilt documents still need visual layout checks.
 
